@@ -1,3 +1,8 @@
+> ⚠️ **Doc archival (pre-pivote).** Describe el pipeline viejo (generación de rúbricas
+> médicas / SFT / AML). Se conserva como referencia de infra y números medidos; el proyecto
+> vigente es el torneo de evaluación adversarial — ver `WIKI.md` y
+> `docs/adversarial-evaluation-design.md`.
+
 # H100 VM Setup Guide — Azure ML
 
 Guía para reproducir el entorno de training desde cero en una instancia Azure ML con H100.

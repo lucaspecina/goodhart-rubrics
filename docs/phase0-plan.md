@@ -125,7 +125,7 @@ python -m goodhart_rubrics.phase0.build_dpo_pairs \
 ```bash
 python run_dpo.py --config configs/dpo_phase0.yaml
 python -m goodhart_rubrics.phase0.h100_generate \
-    --checkpoint checkpoints/grubrics-transfer/dpo-phase0/final \
+    --checkpoint checkpoints/goodhart-rubrics/dpo-phase0/final \
     --split heldout --prompt_mode conditioned --k 1 \
     --output data/results/phase0_g3_minidpo.jsonl
 ```

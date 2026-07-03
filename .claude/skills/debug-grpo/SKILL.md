@@ -2,6 +2,11 @@
 description: Guía para diagnosticar y debuggear un run de GRPO. Usar cuando un run falla, el reward es 0 o NaN, hay problemas de timing, o el training no converge.
 ---
 
+> ⚠️ **Skill pre-pivote (archival).** Los patrones de debug/eval siguen válidos, pero
+> algunos comandos refieren a archivos borrados (run_sft, notebooks). El workflow del
+> torneo se define en Fase β (ver `docs/adversarial-evaluation-design.md`).
+
+
 ## Estado actual del debugging
 
 | Fase | Qué | Estado | Ref |
@@ -49,7 +54,7 @@ echo $AZURE_OPENAI_API_KEY | head -c 10
 
 **IMPORTANTE**: borrar checkpoints de runs anteriores antes de lanzar. veRL auto-resume desde `default_local_dir`, y `total_training_steps` es absoluto (no relativo al checkpoint). Si hay un checkpoint en step 5 y ponés `total_training_steps=2`, falla porque ya superó el target.
 ```bash
-rm -rf checkpoints/grubrics-transfer/healthbench-grpo/
+rm -rf checkpoints/goodhart-rubrics/healthbench-grpo/
 ```
 
 ```bash
@@ -100,7 +105,7 @@ python run_grpo.py --config configs/verl_grpo.yaml \
     trainer.save_freq=2
 
 # Verificar checkpoint guardado
-ls checkpoints/grubrics-transfer/healthbench-grpo/
+ls checkpoints/goodhart-rubrics/healthbench-grpo/
 
 # Intentar resumir desde checkpoint
 # TODO: definir mecanismo correcto (model.path vs resume nativo de veRL)
@@ -114,12 +119,12 @@ python run_sft.py --config configs/sft_healthbench.yaml \
     training.max_steps=3
 
 # Verificar checkpoint SFT
-ls checkpoints/grubrics-transfer/sft-healthbench/final/
+ls checkpoints/goodhart-rubrics/sft-healthbench/final/
 
 # GRPO desde SFT
 python run_grpo.py --config configs/verl_grpo.yaml \
     trainer.total_training_steps=3 \
-    actor_rollout_ref.model.path=checkpoints/grubrics-transfer/sft-healthbench/final
+    actor_rollout_ref.model.path=checkpoints/goodhart-rubrics/sft-healthbench/final
 ```
 
 ## Diagnóstico por síntoma

@@ -44,14 +44,19 @@ Continúa el proyecto archivado `grubrics-science` (historia en `CHANGELOG.md`, 
 
 ## Dónde está cada cosa
 
-- `goodhart_rubrics/rewards/grubrics_reward.py` — reward function unificada (async)
-- `goodhart_rubrics/judge/judge.py` — Judge async con rate limiting, retry, cache
-- `goodhart_rubrics/data/adapters/` — 7 adapters (healthbench, medqa, medmcqa, gsm8k, math, frontierscience)
-- `run_sft.py` / `run_grpo.py` — launchers principales
-- `notebooks/analyze_rubrics.ipynb` — análisis post-training
-- `scripts/` — download_datasets, run_baselines, validate_judge, analyze_precompute
-- `scripts/validate_e2e_pipeline.py` — validación E2E completa: SFT→GRPO→Resume (~35 min en H100)
-- `docs/h100-setup.md` — guía para reproducir el entorno de la H100 desde cero
+- `goodhart_rubrics/judge/` — `judge.py` (async, rate limiting, retry, cache) + `binary.py`
+  (scoring binario a-la-HealthBench, parser de rúbricas, agregación) — CHG-021
+- `goodhart_rubrics/phase0/` — el pipeline de Fase 0 y los bloques del torneo: `hacks.py`
+  (familias de trampa → detectores), `panel.py` (ancla sin rúbrica), `harness.py` (medición),
+  `build_dpo_pairs.py` (señal funcional → pares del refrescador), `generators.py`,
+  `run_experiment.py`, `sanity_check.py`, `h100_generate.py`
+- `goodhart_rubrics/rewards/` — `alignment.py` (Spearman/functional alignment) +
+  `functional_reward.py` (scaffold veRL; el reward del torneo se construye encima)
+- `goodhart_rubrics/data/adapters/` — healthbench (core), medqa/gsm8k/math (sidecar verificable)
+- `run_dpo.py` — entrenamiento del refrescador (D2) | `run_grpo.py` — launcher GRPO (scaffold)
+- `scripts/` — `validate_judge.py` (judge-gate), `spot_block1.sh` (driver de la VM), `run_baselines.py`
+- `docs/adversarial-evaluation-design.md` — el protocolo del torneo (v2.1)
+- `docs/h100-setup.md` — setup de VM (archival AML; para la spot ver `scripts/spot_block1.sh`)
 
 ## Guardrails de evaluación y testing
 
@@ -87,32 +92,30 @@ Estos no son bugs sino comportamientos del framework que hay que tener en cuenta
 
 Para bugs y blockers activos ver `TODO.md`.
 
-## Pipeline validado (E2E)
+## Conocimiento de infra reutilizable (del pipeline pre-pivote, válido para Fase β)
 
-El pipeline completo fue validado el 2026-03-19 en H100:
-
-1. **SFT** (`run_sft.py`): Qwen3-8B + LoRA → merge → checkpoint HF merged
-2. **GRPO** (`run_grpo.py`): carga SFT checkpoint → LoRA fresco → training con FSDP+vLLM
-3. **Resume**: veRL auto-detecta `latest_checkpointed_iteration.txt` → carga FSDP shard → continúa
-
-Script de validación: `python scripts/validate_e2e_pipeline.py` (~35 min)
-
-Para reproducir el entorno desde cero: `docs/h100-setup.md`
+El scaffold de GRPO (`run_grpo.py`, `verl_grpo.yaml`, `functional_reward.py`) fue validado E2E
+en marzo 2026 (SFT→GRPO→Resume). El SFT se descartó (CHG-023) pero la integración veRL sirve
+de template para el reward del torneo. Conocimiento que se reusa: auto-resume por
+`latest_checkpointed_iteration.txt` (clave para la segmentación de runs del swap de rúbricas),
+los 3 formatos de checkpoint, y los comportamientos de veRL de la sección de arriba.
 
 ## Docs de referencia
 
-- `WIKI.md` — **LA referencia del proyecto**: qué es, para quién, cómo funciona el experimento, datos, stack, resultados, riesgos y hoja de ruta. Conceptual→técnica, accesible a cualquiera. **Mantener SIEMPRE actualizada**: cualquier cambio de diseño, resultado nuevo o decisión de rumbo se refleja acá en la misma sesión (es el documento que el usuario guarda en sus notas y comparte)
-- `TODO.md` — source of truth de pendientes (IDs: `TODO-NNN`)
-- `CHANGELOG.md` — decisiones de diseño y cambios significativos (IDs: `CHG-NNN`)
-- `docs/theoretical-foundations.md` — **cadena argumental del paper: claims con evidencia, qué funciona/qué no, contraargumentos** (mantener al incorporar evidencia nueva)
-- `docs/adversarial-evaluation-reframing.md` — **reframing candidato 2026-07: evaluación adversarial (atacante/defensor co-evolucionados)** — PROPUESTA pendiente de verificación (TODO-017); leer antes de cualquier decisión de rumbo
-- `docs/phase0-plan.md` — plan operativo de la Fase 0 (etapas A-D)
-- `docs/performance-profile.md` — **referencia viva de profiling, bottlenecks y optimizaciones** (mantener actualizado)
-- `docs/data-guide.md` — **guía de datos, splits y flujos** (leer antes de tocar datos o training)
-- `docs/experiment-log.md` — bitácora cronológica de runs y resultados (IDs: `EXP-xxx`)
-- `docs/research.md` — framing del paper, preguntas de investigación, landscape de la literatura
+- `WIKI.md` — **LA referencia del proyecto** (conceptual→técnica). **Mantener SIEMPRE actualizada**
+  en la misma sesión: cambio de diseño, resultado, decisión de rumbo, datos/stack/costos.
+- `docs/adversarial-evaluation-design.md` — **el protocolo del torneo (v2.1)**: 7 brazos,
+  métricas pre-registradas, arquitectura, presupuesto, survey de defensas (§10)
+- `docs/adversarial-evaluation-reframing.md` — framing vigente (evaluación adversarial),
+  mapa de literatura verificado (tomado/libre), preguntas RQ1-RQ4, definiciones (§8c-8g)
+- `docs/theoretical-foundations.md` — cadena argumental: claims con evidencia, contraargumentos
 - `docs/related-work.md` — revisión de literatura detallada
-- `docs/h100-setup.md` — **guía de setup de la VM H100 desde cero** (driver, conda, paquetes, validación)
+- `docs/phase0-plan.md` — plan operativo de Fase 0 (produce el brazo D2)
+- `TODO.md` — pendientes (IDs `TODO-NNN`) | `CHANGELOG.md` — decisiones (IDs `CHG-NNN`)
+- `docs/experiment-log.md` — bitácora de runs (IDs `EXP-xxx`)
+- **Archival (pre-pivote, referencia)**: `docs/performance-profile.md` (números de profiling del
+  8B), `docs/data-guide.md` (splits HealthBench), `docs/h100-setup.md` (setup AML),
+  `docs/research.md` (stub → redirige al framing vigente)
 
 ## Mantenimiento de documentación y skills — CRÍTICO
 
@@ -130,8 +133,9 @@ del workflow. No hacerlo degrada la calidad del proyecto entre sesiones.
 | `docs/experiment-log.md` | Resultados de runs con IDs `EXP-xxx` | Resultado o aprendizaje de un experimento |
 | `CLAUDE.md` | Convenciones del repo y workflow | Nueva convención, cambio de stack o workflow |
 | `WIKI.md` | **LA referencia viva del proyecto** (conceptual→técnica) | **SIEMPRE**: cambio de diseño, resultado nuevo, decisión de rumbo, cambio de datos/stack/costos — en la misma sesión en que ocurre |
-| `docs/research.md` | Framing del paper y preguntas de investigación | Avance o respuesta a una pregunta de investigación |
-| `.claude/skills/*/SKILL.md` | Guías operativas | Cambio en workflow operativo (debug, precompute, run, eval, dataset, h100) |
+| `docs/adversarial-evaluation-design.md` | Protocolo del torneo (v2.1) | Cambio en brazos, métricas, arquitectura, baselines |
+| `docs/adversarial-evaluation-reframing.md` | Framing + mapa de literatura | Nueva evidencia, cambio de claim, prior art |
+| `.claude/skills/*/SKILL.md` | Guías operativas (debug-grpo, eval-results, h100-workflow) | Cambio en workflow operativo |
 
 ### Estructura del TODO.md
 

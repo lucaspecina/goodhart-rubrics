@@ -2,6 +2,11 @@
 description: Guía para evaluar y comparar rúbricas generadas por un checkpoint entrenado. Usar cuando se quiere medir la calidad de un modelo o comparar contra baselines.
 ---
 
+> ⚠️ **Skill pre-pivote (archival).** Los patrones de debug/eval siguen válidos, pero
+> algunos comandos refieren a archivos borrados (run_sft, notebooks). El workflow del
+> torneo se define en Fase β (ver `docs/adversarial-evaluation-design.md`).
+
+
 ## Baselines de referencia
 
 Siempre comparar contra estos baselines:
@@ -34,7 +39,7 @@ python scripts/run_baselines.py \
 
 ```bash
 python -m goodhart_rubrics.evaluation.eval_rubrics \
-    --checkpoint checkpoints/grubrics-transfer/sft-healthbench/final \
+    --checkpoint checkpoints/goodhart-rubrics/sft-healthbench/final \
     --dataset healthbench \
     --holdout_size 500
 ```

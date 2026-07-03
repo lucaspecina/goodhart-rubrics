@@ -1,3 +1,8 @@
+> ⚠️ **Doc archival (pre-pivote).** Describe el pipeline viejo (generación de rúbricas
+> médicas / SFT / AML). Se conserva como referencia de infra y números medidos; el proyecto
+> vigente es el torneo de evaluación adversarial — ver `WIKI.md` y
+> `docs/adversarial-evaluation-design.md`.
+
 # GRubrics — Performance Profile
 
 Referencia viva de profiling, bottlenecks y optimizaciones del pipeline de training.

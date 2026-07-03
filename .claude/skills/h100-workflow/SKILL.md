@@ -1,168 +1,95 @@
 ---
-description: Workflow para trabajar con la H100 remota en Azure. Usar cuando hay que conectarse, preparar el entorno, sincronizar código, o verificar el estado de la máquina.
+description: Workflow para trabajar con la VM de GPU en Azure. Usar cuando hay que conectarse, prender/apagar, preparar el entorno, sincronizar código, o verificar el estado de la máquina.
 ---
 
-## Arquitectura de trabajo
+## ⚠️ VM COMPARTIDA — protocolo obligatorio
 
-```
-MacBook/Windows (local)       H100 Azure (remoto)
-─────────────────────         ────────────────────
-Editar código                 Ejecutar training
-Leer logs                     GPU: H100 NVL 95.8GB VRAM
-Planear experimentos          Conda env: RL
-Claude Code (SSH directo)     vLLM + FSDP + Judge API
-         │                            │
-         └── git push / SSH ─> git pull / ejecutar
-```
+La GPU actual del proyecto es **`lp-gpu-h100-x2-spot`** (2×H100, East US, IaaS spot),
+**compartida entre proyectos de Lucas** (piar-rl, etc.). Detalle: memoria
+`reference_compute_inventory`. La AML `lp-h100` quedó **huérfana** (borrada) — el alias
+SSH `azure-ml` apunta a IP muerta, NO usar.
 
-**Regla fundamental**: nunca ejecutar training localmente.
-**SSH directo**: Claude puede ejecutar comandos via `ssh azure-ml "comando"`.
+**Reglas duras**:
+1. **Solo GPU 1**: `export CUDA_VISIBLE_DEVICES=1` (dejar GPU 0 al otro proyecto).
+2. **NUNCA** `deallocate` / `reboot` / cambio de driver sin coordinar con el usuario.
+3. **Antes de actuar**, chequear que no haya trabajo ajeno corriendo:
+   `w`, `nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv`, `tmux ls`.
+4. Env propio `phase0` (o `RL`) dentro del miniconda3 común.
 
-## Conectarse a la H100
+## Datos de conexión
 
 ```bash
-# SSH directo (key auth, sin password)
-ssh azure-ml
+# IP actual (cambia entre encendidos — consultar siempre):
+az vm show -d -g RG-IAF-YTEC-poc-int -n lp-gpu-h100-x2-spot --query publicIps -o tsv
 
-# O desde Claude Code:
-ssh azure-ml "comando"
+# SSH (key auth):
+ssh -i ~/.ssh/id_ed25519 azureuser@<IP>
 ```
 
-### SSH config local (~/.ssh/config)
-
-```
-Host azure-ml
-  HostName <IP>         # Puede cambiar al reiniciar — verificar en Azure Portal
-  User azureuser
-  Port 50000
-  IdentityFile ~/.ssh/aml-ci-lucas.pem
-  IdentitiesOnly yes
-  ServerAliveInterval 30
-```
-
-## Preparar el entorno (primera vez o después de reiniciar)
+## Prender / apagar (vía az CLI)
 
 ```bash
-# 1. Activar conda
-source $HOME/miniconda3/etc/profile.d/conda.sh && conda activate RL
+# Estado:
+az vm show -d -g RG-IAF-YTEC-poc-int -n lp-gpu-h100-x2-spot --query powerState -o tsv
 
-# 2. Ir al directorio del proyecto
-cd /afh/projects/ai-coscientist-agents-f4775a1e-a13a-4809-8622-a559fef7a1e6/shared/Users/lucas.pecina/grubrics-science
+# Prender (capacidad spot intermitente → puede dar OverconstrainedAllocationRequest;
+# reintentar en loop cada ~5 min):
+az vm start -g RG-IAF-YTEC-poc-int -n lp-gpu-h100-x2-spot
 
-# 3. Cargar credenciales Azure OpenAI
-set -a && source .env && set +a
-
-# 4. Verificar GPU
-nvidia-smi
+# Apagar — SOLO tras confirmar que NADIE más la usa y con OK del usuario:
+az vm deallocate -g RG-IAF-YTEC-poc-int -n lp-gpu-h100-x2-spot
 ```
 
-**One-liner para SSH + activar + ir al dir:**
-```bash
-ssh azure-ml 'source $HOME/miniconda3/etc/profile.d/conda.sh && conda activate RL && cd /afh/projects/ai-coscientist-agents-f4775a1e-a13a-4809-8622-a559fef7a1e6/shared/Users/lucas.pecina/grubrics-science && set -a && source .env && set +a && <COMANDO>'
-```
+## Aprovisionar la VM (driver idempotente)
 
-## Setup desde cero
+`scripts/spot_block1.sh` hace todo el bootstrap de forma re-ejecutable (SSH access → driver
+NVIDIA con reboot si hace falta → miniconda + env `phase0` con torch cu129 + vLLM → repo +
+datos → generación). Flags `--deallocate` y `--allow-reboot` son opt-in explícitos (VM
+compartida). Lección aprendida: **vLLM instala su propio torch pinneado — NO instalar torch
+aparte** (rompe NCCL: `ncclCommResume`).
 
-Si hay que recrear la VM, seguir `docs/h100-setup.md` que tiene:
-1. Crear instancia en Azure ML (con SSH habilitado!)
-2. Actualizar NVIDIA driver (535 → ≥575)
-3. Crear conda env RL con Python 3.12
-4. Instalar torch+cu129, vLLM, veRL, TRL 0.15.2, flash_attn
-5. Clonar repo, configurar .env, preparar datos
-6. Validar con `python scripts/validate_e2e_pipeline.py`
-
-**Versiones validadas**: ver tabla completa en `docs/h100-setup.md` §9.
-
-## Sincronizar código
+## Sincronizar código y ejecutar
 
 ```bash
-# Desde la H100, traer cambios del repo
-git pull origin debug/grpo-e2e    # o la branch actual
-
-# Si hay cambios locales en la H100 que querés preservar
-git stash
-git pull origin debug/grpo-e2e
-git stash pop
+# One-liner: SSH + env + repo + ejecutar (GPU 1)
+ssh -i ~/.ssh/id_ed25519 azureuser@<IP> \
+  'cd ~/goodhart-rubrics && git pull -q && \
+   source $HOME/miniconda3/etc/profile.d/conda.sh && conda activate phase0 && \
+   export CUDA_VISIBLE_DEVICES=1 && <COMANDO>'
 ```
 
 ## Verificar estado de la máquina
 
 ```bash
-# GPU y VRAM
-nvidia-smi
-
-# Procesos usando GPU
-nvidia-smi --query-compute-apps=pid,name,used_memory --format=csv
-
-# Disco (checkpoints grandes)
-df -h .
-
-# Procesos Python/Ray corriendo
-ps aux | grep -E 'python|ray' | grep -v grep
-
-# Matar Ray zombies
-source $HOME/miniconda3/etc/profile.d/conda.sh && conda activate RL && ray stop --force
-
-# Matar un proceso de training colgado
-kill -9 <PID>
+nvidia-smi                                                              # GPU y VRAM
+nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv  # procesos GPU (¿ajenos?)
+w -h                                                                   # usuarios conectados
+tmux ls 2>/dev/null                                                    # sesiones ajenas
+# Matar SOLO procesos propios (verificar PID/cwd antes):
+ps -o pid,ppid,lstart,args -p <PID>; readlink /proc/<PID>/cwd
 ```
 
-## Paths importantes en la H100
-
-```
-/afh/projects/.../grubrics-science/          # raíz del proyecto
-├── checkpoints/grubrics-transfer/           # checkpoints de training
-│   ├── healthbench-grpo/global_step_*/      # GRPO checkpoints (FSDP format)
-│   └── sft-healthbench/final/               # SFT checkpoint (HF merged format)
-├── data/cache/                              # precompute (NO BORRAR, cuesta $)
-│   └── healthbench_precompute.jsonl         # gold_scores precomputados
-├── data/processed/mixed_train.parquet       # datos para GRPO
-├── data/sft/train.jsonl                     # datos para SFT (4500 ejemplos)
-├── data/results/rubrics/                    # rúbricas guardadas durante training
-└── .env                                     # credenciales Azure OpenAI
-```
-
-## Estructura de checkpoints veRL
+## Estructura de checkpoints veRL (reutilizable)
 
 ```
 global_step_N/actor/
   model_world_size_1_rank_0.pt          # FSDP shard (modelo con LoRA como PEFT)
   optim_world_size_1_rank_0.pt          # Optimizador
   extra_state_world_size_1_rank_0.pt    # Scheduler, etc.
-  fsdp_config.json                      # Config FSDP
+  fsdp_config.json
   huggingface/                          # config.json + tokenizer (NO weights)
   lora_adapter/                         # adapter_config.json + adapter_model.safetensors
 ```
+Auto-resume: veRL lee `latest_checkpointed_iteration.txt` → carga el FSDP shard. `total_training_steps`
+es absoluto. (Base de la segmentación de runs para el swap de rúbricas del torneo — ver diseño §4.)
 
-## Runs largos sin perder conexión
+## Runs largos
 
 ```bash
-# Usar tmux para que el proceso sobreviva desconexiones
-tmux new -s training
-conda activate RL
-set -a && source .env && set +a
-python run_grpo.py --config configs/verl_grpo.yaml
-# Ctrl+B, D para detach
-# tmux attach -t training para reconectar
+tmux new -s run     # sobrevive desconexiones; Ctrl+B D para detach, tmux attach -t run
 ```
 
-## Troubleshooting
+## Setup de VM desde cero
 
-### GPU ocupada por proceso zombie
-```bash
-nvidia-smi
-kill -9 <PID>
-# Si no libera VRAM:
-sudo fuser -v /dev/nvidia*
-```
-
-### No hay espacio en disco
-```bash
-du -sh checkpoints/grubrics-transfer/healthbench-grpo/global_step_*/
-du -sh wandb/
-```
-
-### VM se apaga por inactividad
-- Default: 1 hora de timeout
-- Configurar en Azure ML Studio → Compute → Edit → Idle shutdown: 3h (para runs largos)
-- Costo: ~$6.98/h — apagar cuando no se use
+`docs/h100-setup.md` documenta el setup de la instancia AML (archival). Para la spot actual el
+driver es `scripts/spot_block1.sh`. Versiones validadas del stack: `docs/h100-setup.md` §9.

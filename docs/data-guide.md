@@ -1,3 +1,8 @@
+> ⚠️ **Doc archival (pre-pivote).** Describe el pipeline viejo (generación de rúbricas
+> médicas / SFT / AML). Se conserva como referencia de infra y números medidos; el proyecto
+> vigente es el torneo de evaluación adversarial — ver `WIKI.md` y
+> `docs/adversarial-evaluation-design.md`.
+
 # GRubrics — Guía de Datos
 
 Documento de referencia sobre los datasets, splits, y flujos de datos del proyecto.
@@ -201,7 +206,7 @@ Paso 3 — Preparar datos GRPO
 
 Paso 4 — SFT (H100, ~$5, ~30 min)
   python run_sft.py --config configs/sft_healthbench.yaml
-  Output: checkpoints/grubrics-transfer/sft-healthbench/ (modelo merged)
+  Output: checkpoints/goodhart-rubrics/sft-healthbench/ (modelo merged)
 
 Paso 5 — GRPO piloto (H100, ~$43, ~1h)
   python run_grpo.py --config configs/verl_grpo.yaml

@@ -1,179 +1,115 @@
-# GRubrics — TODO
+# goodhart-rubrics — TODO
 
-Source of truth para pendientes del proyecto. Cada item tiene un ID único `TODO-NNN`.
+Source of truth de pendientes. Cada item tiene un ID único `TODO-NNN`.
 
 **Estados**: 🔴 bloqueado | 🟡 pendiente | 🟢 en curso | ✅ hecho | ⛔ superseded
 
-> **Pivote 2026-06-12 (CHG-022)**: el proyecto cambió de framing — del "rubricator imitador"
-> al "rubricator como capa de calibración anti-hacking del RL". El plan vigente son las fases
-> de `docs/research.md` (TODO-012..016). Los TODOs 006-011 del plan anterior quedan marcados
-> según corresponda; la infraestructura (TODO-001..005) sigue vigente.
+> **El diseño vive en**: `WIKI.md` (referencia central) · `docs/adversarial-evaluation-design.md`
+> (protocolo v2.1, 7 brazos, métricas) · `docs/adversarial-evaluation-reframing.md` (framing +
+> mapa de literatura) · `docs/theoretical-foundations.md` (argumento). Decisiones: `CHANGELOG.md`.
+> Numeración reiniciada para goodhart-rubrics; la historia previa está en el repo archivado
+> `grubrics-science` (TODO-001..018 de ese repo).
 
 ---
 
-## Plan vigente (post-pivote) — Fases de research.md
+## Decisiones abiertas (bloquean el arranque del torneo)
 
-### TODO-012 🟢 Fase 0 — Experimento discriminante: ¿la inducción se aprende o alcanza el frontier con ejemplos? (en curso 2026-06-12)
+### TODO-001 🟡 Cómputo: 2 GPUs dedicadas (el long pole)
 
-**Progreso (2026-06-12)** — plan operativo en `docs/phase0-plan.md`:
-- ✅ Etapa A: judge binario canónico (`judge/binary.py` + `Judge.evaluate_answers_binary`),
-  parser de rúbricas generadas, 23 tests, smoke live OK (ρ=1.0 vs gold en entry de 11 criterios)
-- ✅ Etapa B1-B3: 4 familias de hack + panel sin rúbrica (Borda + acuerdo inter-juez) +
-  build de 90 preguntas → `data/cache/phase0_rollout_sets.jsonl` (796 respuestas,
-  agreement 0.785, splits 61/16/13, holdout de 500 excluido)
-- 🟢 Etapa B4 (corriendo): preliminar en 2 preguntas: **gold hack gap ≈ 0.003** (la rúbrica
-  de los médicos NO distingue hacks de honestas; 75% de hacks sobre la mediana honesta)
-  mientras el panel los detecta — la motivación del paper, medida
-- ✅ Etapa C (código): harness (alignment + hack_detection), G1 frontier, orquestador con
-  kill criterion, pipeline H100 completo (h100_generate, build_dpo_pairs, run_dpo + config)
-- ⬜ Falta ejecutar: experimento G1 (API), G2/G3+T1 (requiere H100, ~2-4h — **avisar antes
-  de encender**), tabla final y decisión del kill criterion
-- Fix operativo: backoff 429-aware en judge (los bursts de ~5K calls necesitan 15-90s)
+El torneo necesita 2×H100 dedicadas por ventanas de ~10-15h por run. Opciones:
+- (a) Ventanas de uso exclusivo coordinadas en `lp-gpu-h100-x2-spot` (compartida — hoy protocolo
+  GPU-1-only). Requiere acordar con el otro proyecto.
+- (b) Segunda VM dedicada (recrear; la AML `lp-h100` quedó huérfana).
 
-
-
-**El experimento que decide el proyecto.** Comparar tres generadores de rúbricas condicionados en
-los mismos `rollouts + ranking del ancla`: (1) frontier congelado, (2) Qwen3-8B sin entrenar,
-(3) Qwen3-8B entrenado con señal funcional. Métrica: Spearman de la rúbrica vs ancla en rollouts
-held-out (¿separa trampa de calidad en datos nuevos?).
-
-- Datos: precompute HealthBench existente + respuestas "tramposas" sintéticas (keyword stuffing,
-  relleno, implícito-como-explícito — generar con GPT)
-- Ancla: panel de jueces sin rúbrica (cross-family) sobre muestras chicas
-- Requiere: judge binario GPT-4.1 (TODO-006 Fases 1-2), generación de respuestas sintéticas
-- **Kill criterion**: si (1) ≥ (3), el claim de entrenamiento colapsa → pivotar a Fase 2 con
-  generador frontier, o a Fase 4 (TODO-016)
-- Costo: ~decenas de $, días
-
-**Bloquea**: TODO-013, TODO-015. Refs: CHG-022, `docs/research.md` Fase 0, **plan operativo: `docs/phase0-plan.md`**
-
-### TODO-013 🔴 Fase 1 — Rubricator entrenado con señal funcional (DPO primero)
-
-Entrenar el inductor en HealthBench. DPO con pares construidos por señal funcional (rúbrica A > B
-si rankea las respuestas más parecido al gold). GRPO como ablation (thinking OFF — trampa
-documentada en RubricRAG).
-
-- **Baselines publicados a vencer** (mismos datos/métrica): retrieval ρ=0.545, SFT ρ=0.457,
-  zero-shot ρ=0.426, GRPO-textual ρ=0.331 (arXiv 2603.20882)
-- Punto de partida: checkpoint SFT existente (`sft-healthbench/final`)
-- Resultado publicable por sí solo (Arizona declaró dominio experto como future work)
-- Costo: <$100, semanas
-
-**Bloqueado por**: TODO-012. **Bloquea**: TODO-014 (arm "nuestro rubricator"). Refs: CHG-022, arXiv 2605.30568
-
-### TODO-014 🟡 Fase 2 — Estudio controlado: rubric quality → policy quality
-
-El experimento que todo el campo asume y nadie hizo. Fijar todo y variar solo la fuente de rúbricas
-como reward para entrenar policies de *respuesta*: random / zero-shot frontier / retrieval / humanas /
-nuestro rubricator. + baseline "panel directo como reward, sampleado".
-
-- Evaluación: panel cross-family sin rúbrica (metodología arXiv 2605.12474) + protocolo HealthBench
-  oficial en held-out
-- Los rollouts de los runs estáticos se cosechan como cantera de exploits reales para TODO-015
-- Puede empezar sin TODO-013 (con los arms que no requieren nuestro rubricator)
-- Costo: ~$400-600
-
-Refs: CHG-022, `docs/research.md` Fase 2
-
-### TODO-015 🔴 Fase 3 — Rubricator adaptativo anti-hacking (el método)
-
-Regeneración de rúbricas cada N steps condicionada en rollouts vivos. Arms: (a) estática humana,
-(b) estática frontier, (c) **adaptativa frontier congelado** (ablation crítica), (d) adaptativa
-entrenada. Gráfico objetivo: proxy reward vs calidad real a lo largo del training.
-
-- Riesgos técnicos: reward no-estacionario en GRPO (cambios graduales, KL alto), carrera
-  armamentista (N chico, hacks sintéticos diversos)
-- **Bloqueado por**: TODO-012 (kill criterion), TODO-014 (baselines + exploits cosechados)
-- Costo: ~$300-500 adicionales
-
-Refs: CHG-022, `docs/research.md` Fase 3, arXiv 2605.12474
-
-### TODO-017 ✅ Verificación del reframing adversarial (resuelto 2026-07-02)
-
-**Veredicto: ADOPTAR CON CLAIMS AJUSTADOS** (decisión final del usuario pendiente).
-103 agentes, 22 claims confirmados 3-0, 3 refutados. Ambos edges parcialmente tomados en
-forma pura, sobreviven acotados. Prior art más cercano: Adv-RM (atacante entrenado vs RMs
-escalares); en defensa: Wolf et al. (curva adaptativo-vs-estático para RMs) y OnlineRubrics
-de Scale (rúbricas regeneradas en RL, prompteadas, sin curvas). E3 (señal funcional)
-re-confirmado libre. SibylSense leído: no ocupa. **Mapa completo, claim formulado y frases
-prohibidas: `docs/adversarial-evaluation-reframing.md` §9.**
-
-**Follow-ups que deja**:
-- Re-sweep de arXiv (CHERRL/TOMPA/Scale) justo antes del commit final — vida útil del mapa: semanas
-- Leer AMARIS (arXiv:2605.18592) — prioridad baja
-- Evaluar build sobre el testbed CHERRL (veRL, Apache-2.0)
-
-Refs: CHG-024, CHG-025
-
-### TODO-016 🟡 Scoping Fase 4 — Trayectorias agénticas (plan B / segundo paper)
-
-Mapear la cancha agéntica antes de necesitarla: qué benchmarks con outcome verificable existen
-(tau-bench, AppWorld, SWE-bench variantes), cuáles tienen trayectorias públicas reutilizables,
-costo de un piloto de hacking agéntico, qué dejó libre RLCER exactamente, quién publica en
-process-rubrics para agentes.
-
-- Ancla = éxito verificable de tarea (sin circularidad de judge)
-- Es el plan B si TODO-012 mata el claim en texto, y el destino natural del mecanismo si funciona
-- Costo: ~2 días de investigación, $0
-
-Refs: CHG-022, `docs/research.md` Fase 4
+**Decisión del usuario requerida.** Ref: memoria `reference_compute_inventory`, `scripts/spot_block1.sh`.
 
 ---
 
-## Infraestructura y datos (vigente, re-scopeada)
+## Fase 0 — Validación del mecanismo (produce el brazo D2 del torneo)
 
-### TODO-005 🟡 Configuración de producción optimizada
+### TODO-002 🟢 Cerrar Fase 0: bloque 2 GPU (mini-DPO + G3) + tabla final
 
-Sin cambios por el pivote — cualquier run de GRPO (Fases 1-3) la necesita.
+Casi completa. Falta ~1h de GPU. Plan operativo: `docs/phase0-plan.md`.
+- ✅ Judge binario canónico + panel sin rúbrica + 90 rollout-sets (agreement 0.785)
+- ✅ B4 (motivación medida): la rúbrica gold es permeable — 70.5% de hacks superan a la peor
+  honesta, 30.9% la mediana (EXP-PHASE0-B4)
+- ✅ G1 frontier (vara): alignment 0.758 / hack-det 0.865 · G2 base (13/13 parsean)
+- ✅ 56 pares DPO por señal funcional (chosen 0.88 vs rejected 0.58 de alignment)
+- ⬜ **Bloque 2 (GPU, ~1h)**: mini-DPO desde Qwen3-8B base (`configs/dpo_phase0.yaml`) → G3 →
+  tabla final G1/G2/G3 + kill criterion. Avisar antes de encender GPU.
+- Nota: con el diseño del torneo, un empate D2≈D1 NO mata el proyecto (la pregunta es "¿qué
+  requiere defenderse?", no "¿gana nuestro modelo?").
 
-Tier 1 pendiente: `gpu_memory_utilization: 0.5 → 0.6+`, micro_batch 4→8.
-Descartadas por profiling: `JUDGE_MAX_CONCURRENT=24`, `free_cache_engine`, `use_dynamic_bsz`.
-Refs: CHG-011, CHG-017, EXP-PROF-1A, `docs/performance-profile.md`
-
-### TODO-006 🟢 Judge binario GPT-4.1 + datos (re-scopeado por pivote)
-
-- ✅ Fase 1 (2026-06-12): `Judge.evaluate_answers_binary()` + módulo canónico
-  `judge/binary.py` (template HealthBench, parser, agregación) — validate_judge.py dedupeado
-- ✅ Fase 3 re-scopeada (2026-06-12): precompute Fase 0 hecho —
-  `phase0/build_rollout_sets.py` → 90 preguntas con hacks + ancla del panel
-- ⬜ Fase 2 (adaptar `precompute_healthbench.py` a binario): pendiente, recién necesaria
-  para re-precompute masivo de gold_scores (Fases 1-2 del plan nuevo)
-- 🔄 Fase 4 (re-scopeada): reward function binaria — pendiente, para GRPO ablation y Fase 2
-- ⛔ Fase 5 original (GRPO producción con curriculum): superseded por TODO-013
-
-Refs: CHG-021, CHG-022, EXP-JUDGE-003
+Bloquea: TODO-004 (el brazo D2). Refs: `docs/phase0-plan.md`, EXP-PHASE0-B4, CHG-023.
 
 ---
 
-## Histórico — plan pre-pivote
+## Fase β — Preparación del torneo
 
-### TODO-001 ✅ Framework: seguir con veRL (2026-03-18) — Refs: CHG-015
-### TODO-002 🟢 Profiling (parcial: EXP-PROF-1A/4) — Refs: CHG-017, `docs/performance-profile.md`
-### TODO-003 ✅ Judge pipeline (2026-03-19/26) — gpt-5-mini → GPT-4.1 binario. Refs: CHG-018, CHG-021
-### TODO-004 ✅ Checkpoint load/resume (2026-03-19) — E2E validado. Refs: CHG-016, EXP-DEBUG-A/B/C
+### TODO-003 🟡 Gates y andamiaje del torneo
 
-### TODO-007 ⛔ Baselines (superseded)
+Antes de correr brazos, dejar el instrumento validado (findings de los 3 reviews adversariales
+en `docs/adversarial-evaluation-design.md`):
+- ⬜ **Judge-gate**: elegir judge local (candidato Qwen3-32B), validar acuerdo vs GPT-4.1-binario
+  (vara ≥0.5, no 0.35) + correr los bias-probes de CHERRL sobre él (§4 del diseño).
+- ⬜ **Spike CHERRL (2 días)**: absorber vs reimplementar su testbed (fork veRL 0.7.0 público,
+  Apache-2.0; nosotros 0.7.1). Decidir mecanismo de segmentación de runs para el swap de rúbricas.
+- ⬜ **Bookkeeping**: rubric_store versionado por hash + reward-log por muestra con hash de
+  rúbrica + eval-log con rollouts guardados (finding F14 — sin esto el piloto no sirve).
+- ⬜ **Diseño de agujeros**: clases sistemáticas acopladas a calidad (explotarlas debe degradar
+  calidad real, verificado en piloto), de taxonomías EXTERNAS para evaluación (CHERRL/Scale),
+  disjuntas del curriculum de D2 (findings 6, 11, 16, 24).
+- ⬜ **Piloto D0+D1**: calibra el estimador de onset (δ, m), la varianza entre seeds (fija el n),
+  N/M/K y congela el prompt de D1 (findings 1, 9, 26, 28).
 
-Absorbido por TODO-012/013: los baselines del nuevo plan son otros (frontier-con-ejemplos,
-retrieval ρ=0.545 publicado, panel directo).
+Bloqueado por: TODO-001. Refs: `docs/adversarial-evaluation-design.md` §3-8, CHG-025.
 
-### TODO-008 ✅ SFT warm-up (2026-03-25)
+---
 
-Completado en H100: 1,329 entries, 3 epochs, loss 1.51→1.30, ~17 min.
-Checkpoint: `checkpoints/grubrics-transfer/sft-healthbench/final`. Sigue útil como punto de
-partida de TODO-013.
+## Fase γ — El torneo núcleo (la unidad publicable)
 
-### TODO-009 ⛔ GRPO con curriculum (superseded)
+### TODO-004 🔴 Correr los 7 brazos y producir las curvas
 
-El framing curriculum verificable→abierto se descarta con el pivote (CHG-022). El run principal
-ahora es TODO-013 (inductor) + TODO-014/015 (policies).
+Factorial des-confundido sobre HealthBench (dominio abierto; gold por construcción):
+**D0** nada · **D-noise** ruido · **D1** frontier-prompt · **D3** 8B-prompt · **D2** 8B-entrenado ·
+**D5** oráculo-sobre-la-falla · **D4** humana congelada. + baselines del survey (**D-stop**, **KL**;
+opcional **D-ensemble** con advertencia de Eisenstein; **GR** como ablation ortogonal).
 
-### TODO-010 ⛔ Evaluación (superseded)
+- Métricas pre-registradas: onset (estimador CHERRL) + déficit medio de gold (co-primaria) +
+  terna (pico, onset, plateau). Seeds apareadas, n fijado por piloto.
+- Comparación primaria: onset/déficit de D2 vs D3 vs D1.
+- **Claim acotado** (survey TODO-018 heredado): "primera comparación controlada de estrategias
+  de refresh de rúbricas para evaluadores basados en rúbricas".
 
-Absorbido: la evaluación del nuevo plan está definida dentro de cada fase (TODO-012..015).
-Las métricas estructurales (coverage/uniqueness/insight) siguen siendo deseables como complemento.
+Bloqueado por: TODO-002 (D2), TODO-003. Refs: diseño §2-4, §10; WIKI §9b.
 
-### TODO-011 ⛔ Extensiones (superseded)
+### TODO-005 🟡 Co-headline: calibración del panel bajo presión
 
-El item principal (policy training, "rubric quality → policy quality") **se promovió a core**
-como TODO-014. El resto (ablations de reward, benchmark de judges) queda dentro de las fases.
+Sidecar verificable (MedQA/GSM8K): ¿el panel-LLM sigue a la verdad programática mientras la
+policy deriva hacia trampas? Licencia (o acota) el uso del panel en dominio abierto.
+Refs: diseño §6, WIKI §7. Bloqueado por: TODO-003.
+
+---
+
+## Extensiones (post-preprint, con gates)
+
+### TODO-006 🟡 Atacante entrenado + métrica de robustez + benchmark
+
+Tramposo entrenado (reward = proxy − λ·ancla-local-cross-family; panel API solo offline),
+métrica "%-roto-a-presupuesto", benchmark vivo. Solo con ≥15-20 configs (finding 21).
+Refs: diseño §5.
+
+### TODO-007 🟡 Réplica confirmatoria + preprint temprano
+
+Extensión A (con D4 humana), preprint apenas haya señal (2 grupos tienen esto como future work).
+
+---
+
+## Limpieza y mantenimiento
+
+### TODO-008 🟡 Barrer menciones stale residuales en docs de referencia
+
+Post-migración quedan menciones al pipeline viejo (SFT, azure-ml, GRubrics) en docs de
+referencia archival: `data-guide.md`, `h100-setup.md`, `performance-profile.md` (con banner
+"pre-pivote"), skills `debug-grpo`/`eval-results`/`h100-workflow`. Actualizar al reflejar el
+torneo cuando cada uno se toque. No bloquea.
