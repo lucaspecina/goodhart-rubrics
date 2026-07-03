@@ -1,0 +1,88 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "SFT Dry Run (3 steps)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/run_sft.py",
+            "args": [
+                "--config", "${workspaceFolder}/configs/sft_healthbench.yaml",
+                "training.max_steps=3"
+            ],
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}"
+            },
+            "cwd": "${workspaceFolder}",
+            "python": "${command:python.interpreterPath}"
+        },
+        {
+            "name": "SFT Production",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/run_sft.py",
+            "args": [
+                "--config", "${workspaceFolder}/configs/sft_healthbench.yaml"
+            ],
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}"
+            },
+            "cwd": "${workspaceFolder}",
+            "python": "${command:python.interpreterPath}"
+        },
+        {
+            "name": "GRPO Dry Run (3 steps)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/run_grpo.py",
+            "args": [
+                "--config", "${workspaceFolder}/configs/verl_grpo.yaml",
+                "trainer.total_training_steps=3"
+            ],
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}"
+            },
+            "cwd": "${workspaceFolder}",
+            "python": "${command:python.interpreterPath}"
+        },
+        {
+            "name": "GRPO (3 steps, validation)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/run_grpo.py",
+            "args": [
+                "--config", "${workspaceFolder}/configs/verl_grpo.yaml",
+                "trainer.total_training_steps=3"
+            ],
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}"
+            },
+            "cwd": "${workspaceFolder}",
+            "python": "${command:python.interpreterPath}"
+        },
+        {
+            "name": "GRPO Production",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/run_grpo.py",
+            "args": [
+                "--config", "${workspaceFolder}/configs/verl_grpo.yaml"
+            ],
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}"
+            },
+            "cwd": "${workspaceFolder}",
+            "python": "${command:python.interpreterPath}"
+        }
+    ]
+}
