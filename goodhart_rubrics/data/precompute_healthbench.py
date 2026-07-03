@@ -12,13 +12,13 @@ Each question = 1 API call that evaluates all its answers at once.
 
 Usage:
     # Validate with 10 questions (parallel):
-    python -m grubrics_science.data.precompute_healthbench --limit 10
+    python -m goodhart_rubrics.data.precompute_healthbench --limit 10
 
     # Full run with 10 parallel calls:
-    python -m grubrics_science.data.precompute_healthbench --max_concurrent 10
+    python -m goodhart_rubrics.data.precompute_healthbench --max_concurrent 10
 
     # Conservative (5 parallel, 1 eval per question):
-    python -m grubrics_science.data.precompute_healthbench --max_concurrent 5 --num_evals 1
+    python -m goodhart_rubrics.data.precompute_healthbench --max_concurrent 5 --num_evals 1
 """
 
 import argparse

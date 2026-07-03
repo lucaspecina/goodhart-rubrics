@@ -32,15 +32,15 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from grubrics_science.evaluation.holdout import (
+from goodhart_rubrics.evaluation.holdout import (
     load_frontierscience_with_cache,
     load_healthbench_with_cache,
     load_dataset_with_cache,
     split_holdout,
     DEFAULT_HOLDOUT_SIZES,
 )
-from grubrics_science.evaluation.eval_rubrics import evaluate_on_holdout
-from grubrics_science.evaluation.baselines import (
+from goodhart_rubrics.evaluation.eval_rubrics import evaluate_on_holdout
+from goodhart_rubrics.evaluation.baselines import (
     golden_rubric,
     GPTZeroShotBaseline,
     SeededRandomBaseline,
@@ -119,9 +119,9 @@ def main():
 
     if not data:
         precompute_hint = (
-            "  python -m grubrics_science.data.precompute --limit 60 --num_evals 3"
+            "  python -m goodhart_rubrics.data.precompute --limit 60 --num_evals 3"
             if ds_name == "frontierscience"
-            else "  python -m grubrics_science.data.precompute_healthbench --limit 10"
+            else "  python -m goodhart_rubrics.data.precompute_healthbench --limit 10"
         )
         logger.error(
             "No questions with cache data found for %s. "
@@ -141,7 +141,7 @@ def main():
     logger.info("Holdout set: %d questions.", len(holdout))
 
     # Init Judge
-    from grubrics_science.judge.judge import Judge
+    from goodhart_rubrics.judge.judge import Judge
 
     judge_model = args.judge_model or os.environ.get("JUDGE_MODEL", "gpt-4o-mini")
     logger.info("Judge model: %s", judge_model)
@@ -164,7 +164,7 @@ def main():
             label = f"B1: Zero-shot {args.gpt_model}"
 
         elif baseline_name == "B2":
-            from grubrics_science.evaluation.baselines import QwenZeroShotBaseline
+            from goodhart_rubrics.evaluation.baselines import QwenZeroShotBaseline
             generator = QwenZeroShotBaseline()
             label = "B2: Zero-shot Qwen3-8B"
 

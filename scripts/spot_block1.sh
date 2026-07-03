@@ -101,13 +101,13 @@ log "Datos sincronizados"
 # VM compartida: usar SOLO GPU 1, dejar GPU 0 para los otros proyectos.
 RUN="cd $REMOTE_DIR && source \$HOME/miniconda3/etc/profile.d/conda.sh && conda activate phase0 && export CUDA_VISIBLE_DEVICES=1 &&"
 log "G2 conditioned (heldout)..."
-$SSH "$RUN python -m grubrics_science.phase0.h100_generate --checkpoint Qwen/Qwen3-8B --split heldout --prompt_mode conditioned --k 1 --output data/results/phase0_g2_base.jsonl" \
+$SSH "$RUN python -m goodhart_rubrics.phase0.h100_generate --checkpoint Qwen/Qwen3-8B --split heldout --prompt_mode conditioned --k 1 --output data/results/phase0_g2_base.jsonl" \
   || { log "ERROR en G2 conditioned"; exit 1; }
 log "G2 blind (heldout)..."
-$SSH "$RUN python -m grubrics_science.phase0.h100_generate --checkpoint Qwen/Qwen3-8B --split heldout --prompt_mode blind --k 1 --output data/results/phase0_g2_base_blind.jsonl" \
+$SSH "$RUN python -m goodhart_rubrics.phase0.h100_generate --checkpoint Qwen/Qwen3-8B --split heldout --prompt_mode blind --k 1 --output data/results/phase0_g2_base_blind.jsonl" \
   || { log "ERROR en G2 blind"; exit 1; }
 log "Candidatas K=8 (train) — el paso largo (~30-45 min)..."
-$SSH "$RUN python -m grubrics_science.phase0.h100_generate --checkpoint Qwen/Qwen3-8B --split train --prompt_mode conditioned --k 8 --temperature 0.9 --output data/results/phase0_train_candidates.jsonl" \
+$SSH "$RUN python -m goodhart_rubrics.phase0.h100_generate --checkpoint Qwen/Qwen3-8B --split train --prompt_mode conditioned --k 8 --temperature 0.9 --output data/results/phase0_train_candidates.jsonl" \
   || { log "ERROR en candidatas"; exit 1; }
 
 # --- 5. Traer resultados + APAGAR ----------------------------------------------

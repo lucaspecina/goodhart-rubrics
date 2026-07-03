@@ -155,7 +155,7 @@ sed -i 's/\r$//' .env
 ```bash
 # SFT data (debería ya existir en el repo o generarse)
 # GRPO data
-python -m grubrics_science.data.prepare preset --output_dir data/processed
+python -m goodhart_rubrics.data.prepare preset --output_dir data/processed
 ```
 
 ---

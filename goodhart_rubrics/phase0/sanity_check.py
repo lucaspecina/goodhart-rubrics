@@ -13,7 +13,7 @@ Salida: métricas agregadas + por familia de hack, guardadas a JSON y resumidas
 para experiment-log (EXP-PHASE0-B4).
 
 Uso:
-    python -m grubrics_science.phase0.sanity_check \
+    python -m goodhart_rubrics.phase0.sanity_check \
         --rollout_sets data/cache/phase0_rollout_sets.jsonl \
         --judge_model gpt-4.1 --output data/results/phase0_b4.json
 """

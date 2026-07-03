@@ -12,13 +12,13 @@ import json
 
 import pytest
 
-from grubrics_science.judge.binary import (
+from goodhart_rubrics.judge.binary import (
     aggregate_binary,
     build_grader_prompt,
     parse_criteria_met,
     parse_rubric_text,
 )
-from grubrics_science.judge.judge import Judge
+from goodhart_rubrics.judge.judge import Judge
 
 
 # ---------------------------------------------------------------------------

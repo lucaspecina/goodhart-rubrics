@@ -33,7 +33,7 @@ Checkpoint de salida: `checkpoints/grubrics-transfer/sft-healthbench/final/`
 
 Regenerar datos SFT si es necesario:
 ```bash
-python -m grubrics_science.data.prepare_sft --subset no_answers --holdout_size 500
+python -m goodhart_rubrics.data.prepare_sft --subset no_answers --holdout_size 500
 # Salida: data/sft/train.jsonl, data/sft/holdout_ids.json
 ```
 
@@ -64,15 +64,15 @@ python run_grpo.py --config configs/verl_grpo.yaml --curriculum \
 
 ```bash
 # Ver presets disponibles
-python -m grubrics_science.data.prepare preset --list
+python -m goodhart_rubrics.data.prepare preset --list
 
 # Generar con preset default (open_only = solo HealthBench)
 # --only-cached es OBLIGATORIO: solo incluye rows con precompute existente
-python -m grubrics_science.data.prepare preset \
+python -m goodhart_rubrics.data.prepare preset \
     --output_dir data/processed --only-cached
 
 # Preset específico
-python -m grubrics_science.data.prepare preset \
+python -m goodhart_rubrics.data.prepare preset \
     --name curriculum --output_dir data/processed --only-cached
 ```
 

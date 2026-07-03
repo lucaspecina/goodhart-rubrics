@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from grubrics_science.phase0 import hacks, panel
+from goodhart_rubrics.phase0 import hacks, panel
 
 
 # ---------------------------------------------------------------------------

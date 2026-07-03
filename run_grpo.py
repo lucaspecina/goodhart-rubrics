@@ -152,7 +152,7 @@ def _deep_merge(base: dict, override: dict) -> dict:
 
 
 def _apply_reward_config_env(reward_config: dict) -> None:
-    """Bridge YAML reward_config values to env vars read by grubrics_reward.py."""
+    """Bridge YAML reward_config values to env vars read by functional_reward.py."""
     env_map = {
         "lambda_len": "REWARD_LAMBDA_LEN",
         "lambda_info": "REWARD_LAMBDA_INFO",
@@ -390,7 +390,7 @@ def main():
     args = parser.parse_args()
 
     if args.curriculum:
-        from grubrics_science.training.curriculum import CurriculumScheduler, parse_phases
+        from goodhart_rubrics.training.curriculum import CurriculumScheduler, parse_phases
 
         phases = parse_phases(args.phases)
         scheduler = CurriculumScheduler(

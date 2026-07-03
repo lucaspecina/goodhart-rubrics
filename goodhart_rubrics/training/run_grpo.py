@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 
 def _apply_reward_config_env(reward_config: dict) -> None:
-    """Bridge YAML reward_config values to env vars read by grubrics_reward.py."""
+    """Bridge YAML reward_config values to env vars read by functional_reward.py."""
     env_map = {
         "lambda_len": "REWARD_LAMBDA_LEN",
         "lambda_info": "REWARD_LAMBDA_INFO",

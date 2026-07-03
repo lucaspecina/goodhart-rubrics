@@ -33,7 +33,7 @@ python scripts/run_baselines.py \
 ## Evaluar un checkpoint específico
 
 ```bash
-python -m grubrics_science.evaluation.eval_rubrics \
+python -m goodhart_rubrics.evaluation.eval_rubrics \
     --checkpoint checkpoints/grubrics-transfer/sft-healthbench/final \
     --dataset healthbench \
     --holdout_size 500

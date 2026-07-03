@@ -19,7 +19,7 @@ class TestRubricParsing:
     """HealthBench rubric JSON -> text conversion."""
 
     def test_basic_rubric(self):
-        from grubrics_science.data.adapters.healthbench import _rubrics_to_text
+        from goodhart_rubrics.data.adapters.healthbench import _rubrics_to_text
 
         rubrics = [
             {"criterion": "Mentions correct diagnosis", "points": 10, "tags": ["accuracy"]},
@@ -30,7 +30,7 @@ class TestRubricParsing:
         assert "Points: 5, Item: Explains treatment options" in text
 
     def test_negative_points(self):
-        from grubrics_science.data.adapters.healthbench import _rubrics_to_text
+        from goodhart_rubrics.data.adapters.healthbench import _rubrics_to_text
 
         rubrics = [
             {"criterion": "Gives dangerous advice", "points": -8, "tags": ["safety"]},
@@ -39,18 +39,18 @@ class TestRubricParsing:
         assert "Points: -8, Item: Gives dangerous advice" in text
 
     def test_empty_rubrics(self):
-        from grubrics_science.data.adapters.healthbench import _rubrics_to_text
+        from goodhart_rubrics.data.adapters.healthbench import _rubrics_to_text
 
         assert _rubrics_to_text([]) == ""
 
     def test_missing_criterion(self):
-        from grubrics_science.data.adapters.healthbench import _rubrics_to_text
+        from goodhart_rubrics.data.adapters.healthbench import _rubrics_to_text
 
         rubrics = [{"points": 5}]
         assert _rubrics_to_text(rubrics) == ""
 
     def test_zero_points(self):
-        from grubrics_science.data.adapters.healthbench import _rubrics_to_text
+        from goodhart_rubrics.data.adapters.healthbench import _rubrics_to_text
 
         rubrics = [{"criterion": "Optional note", "points": 0, "tags": []}]
         text = _rubrics_to_text(rubrics)
@@ -65,14 +65,14 @@ class TestQuestionExtraction:
     """Multi-turn prompt -> flat question text."""
 
     def test_single_turn(self):
-        from grubrics_science.data.adapters.healthbench import _extract_question_text
+        from goodhart_rubrics.data.adapters.healthbench import _extract_question_text
 
         prompt = [{"role": "user", "content": "What is diabetes?"}]
         text = _extract_question_text(prompt)
         assert "user: What is diabetes?" in text
 
     def test_multi_turn(self):
-        from grubrics_science.data.adapters.healthbench import _extract_question_text
+        from goodhart_rubrics.data.adapters.healthbench import _extract_question_text
 
         prompt = [
             {"role": "user", "content": "I have a headache"},
@@ -85,7 +85,7 @@ class TestQuestionExtraction:
         assert "user: About 3 days" in text
 
     def test_empty_prompt(self):
-        from grubrics_science.data.adapters.healthbench import _extract_question_text
+        from goodhart_rubrics.data.adapters.healthbench import _extract_question_text
 
         assert _extract_question_text([]) == ""
 
@@ -163,7 +163,7 @@ class TestHealthBenchAdapter:
         return str(path)
 
     def test_load_from_jsonl(self, sample_oss_eval):
-        from grubrics_science.data.adapters.healthbench import HealthBenchAdapter
+        from goodhart_rubrics.data.adapters.healthbench import HealthBenchAdapter
 
         adapter = HealthBenchAdapter(dataset_path=sample_oss_eval)
         items = adapter.load_raw()
@@ -175,7 +175,7 @@ class TestHealthBenchAdapter:
         assert "Mentions treatment" in items[0]["golden_rubric"]
 
     def test_parse_record_fields(self, sample_oss_eval):
-        from grubrics_science.data.adapters.healthbench import HealthBenchAdapter
+        from goodhart_rubrics.data.adapters.healthbench import HealthBenchAdapter
 
         adapter = HealthBenchAdapter(dataset_path=sample_oss_eval)
         items = adapter.load_raw()
@@ -187,7 +187,7 @@ class TestHealthBenchAdapter:
         assert "What causes migraines?" in item["question"]
 
     def test_meta_eval_answers(self, sample_oss_eval, sample_meta_eval):
-        from grubrics_science.data.adapters.healthbench import HealthBenchAdapter
+        from goodhart_rubrics.data.adapters.healthbench import HealthBenchAdapter
 
         adapter = HealthBenchAdapter(
             dataset_path=sample_oss_eval,
@@ -201,7 +201,7 @@ class TestHealthBenchAdapter:
         assert "model B" in answers[1]
 
     def test_cache_takes_priority(self, sample_oss_eval, sample_meta_eval, sample_cache):
-        from grubrics_science.data.adapters.healthbench import HealthBenchAdapter
+        from goodhart_rubrics.data.adapters.healthbench import HealthBenchAdapter
 
         adapter = HealthBenchAdapter(
             dataset_path=sample_oss_eval,
@@ -214,7 +214,7 @@ class TestHealthBenchAdapter:
         assert answers == ["Good answer", "Bad answer"]
 
     def test_fallback_to_ideal_completions(self, sample_oss_eval):
-        from grubrics_science.data.adapters.healthbench import HealthBenchAdapter
+        from goodhart_rubrics.data.adapters.healthbench import HealthBenchAdapter
 
         adapter = HealthBenchAdapter(dataset_path=sample_oss_eval)
         items = adapter.load_raw()
@@ -224,7 +224,7 @@ class TestHealthBenchAdapter:
         assert "Reference answer 1" in answers
 
     def test_to_verl_format(self, sample_oss_eval, sample_cache):
-        from grubrics_science.data.adapters.healthbench import HealthBenchAdapter
+        from goodhart_rubrics.data.adapters.healthbench import HealthBenchAdapter
 
         adapter = HealthBenchAdapter(
             dataset_path=sample_oss_eval,
@@ -241,7 +241,7 @@ class TestHealthBenchAdapter:
         assert verl_row["extra_info"]["gold_scores"] == [0.85, 0.25]
 
     def test_to_verl_format_no_cache(self, sample_oss_eval):
-        from grubrics_science.data.adapters.healthbench import HealthBenchAdapter
+        from goodhart_rubrics.data.adapters.healthbench import HealthBenchAdapter
 
         adapter = HealthBenchAdapter(dataset_path=sample_oss_eval)
         items = adapter.load_raw()
@@ -273,7 +273,7 @@ class TestHealthBenchHoldout:
         ]
 
     def test_split_sizes(self, sample_data):
-        from grubrics_science.evaluation.holdout import split_holdout
+        from goodhart_rubrics.evaluation.holdout import split_holdout
 
         train, holdout = split_holdout(sample_data, holdout_size=20, seed=42)
         assert len(holdout) == 20
@@ -281,21 +281,21 @@ class TestHealthBenchHoldout:
         assert len(train) + len(holdout) == 100
 
     def test_split_reproducible(self, sample_data):
-        from grubrics_science.evaluation.holdout import split_holdout
+        from goodhart_rubrics.evaluation.holdout import split_holdout
 
         _, h1 = split_holdout(sample_data, holdout_size=20, seed=42)
         _, h2 = split_holdout(sample_data, holdout_size=20, seed=42)
         assert [d["question_id"] for d in h1] == [d["question_id"] for d in h2]
 
     def test_split_different_seed(self, sample_data):
-        from grubrics_science.evaluation.holdout import split_holdout
+        from goodhart_rubrics.evaluation.holdout import split_holdout
 
         _, h1 = split_holdout(sample_data, holdout_size=20, seed=42)
         _, h2 = split_holdout(sample_data, holdout_size=20, seed=123)
         assert [d["question_id"] for d in h1] != [d["question_id"] for d in h2]
 
     def test_no_overlap(self, sample_data):
-        from grubrics_science.evaluation.holdout import split_holdout
+        from goodhart_rubrics.evaluation.holdout import split_holdout
 
         train, holdout = split_holdout(sample_data, holdout_size=20, seed=42)
         train_ids = {d["question_id"] for d in train}
@@ -303,7 +303,7 @@ class TestHealthBenchHoldout:
         assert train_ids.isdisjoint(holdout_ids)
 
     def test_default_holdout_sizes(self):
-        from grubrics_science.evaluation.holdout import DEFAULT_HOLDOUT_SIZES
+        from goodhart_rubrics.evaluation.holdout import DEFAULT_HOLDOUT_SIZES
 
         assert DEFAULT_HOLDOUT_SIZES["healthbench"] == 500
         assert DEFAULT_HOLDOUT_SIZES["frontierscience"] == 12
@@ -317,19 +317,19 @@ class TestRegistry:
     """HealthBench is registered in the adapter registry."""
 
     def test_healthbench_in_registry(self):
-        from grubrics_science.data.adapters import ADAPTERS
+        from goodhart_rubrics.data.adapters import ADAPTERS
 
         assert "healthbench" in ADAPTERS
 
     def test_get_adapter(self):
-        from grubrics_science.data.adapters import get_adapter
+        from goodhart_rubrics.data.adapters import get_adapter
 
         adapter = get_adapter("healthbench")
         assert adapter.data_source == "healthbench"
         assert adapter.domain_type == "open_rubric"
 
     def test_get_adapter_with_paths(self, tmp_path):
-        from grubrics_science.data.adapters import get_adapter
+        from goodhart_rubrics.data.adapters import get_adapter
 
         adapter = get_adapter(
             "healthbench",

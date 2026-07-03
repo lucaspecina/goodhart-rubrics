@@ -44,7 +44,7 @@ except ImportError:
     _project_root = str(Path(__file__).resolve().parent.parent.parent)
     if _project_root not in sys.path:
         sys.path.insert(0, _project_root)
-    from grubrics_science.rewards.alignment import (
+    from goodhart_rubrics.rewards.alignment import (
         compute_alignment,
         compute_defense_penalty,
         compute_info_value,
@@ -302,7 +302,7 @@ def _get_judge():
         try:
             from ..judge.judge import Judge
         except ImportError:
-            from grubrics_science.judge.judge import Judge
+            from goodhart_rubrics.judge.judge import Judge
 
         model = os.environ.get("JUDGE_MODEL") or os.environ.get("RUBRIC_JUDGE_MODEL", "gpt-4o-mini")
         max_concurrent = int(os.environ.get("JUDGE_MAX_CONCURRENT", "10"))

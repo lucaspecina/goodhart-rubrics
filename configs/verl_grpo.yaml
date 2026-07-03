@@ -71,7 +71,7 @@ algorithm:
     kl_coef: 0.01
 
 # --- Data ---
-# Generated via: python -m grubrics_science.data.prepare preset --output_dir data/processed
+# Generated via: python -m goodhart_rubrics.data.prepare preset --output_dir data/processed
 # Active preset: open_only (HealthBench). See training_presets.yaml for options.
 data:
   train_files: data/processed/mixed_train.parquet
@@ -90,7 +90,7 @@ data:
 # --- Reward (veRL 0.7.1: reward config is under 'reward:' key) ---
 reward:
   custom_reward_function:
-    path: grubrics_science/rewards/grubrics_reward.py
+    path: goodhart_rubrics/rewards/functional_reward.py
     name: compute_score
 
 # --- Reward Weights (Phase 3 configurable) ---
@@ -111,7 +111,7 @@ critic:
 # --- Trainer ---
 trainer:
   total_training_steps: 2000
-  project_name: grubrics-transfer
+  project_name: goodhart-rubrics
   experiment_name: healthbench-grpo
   logger:
     - console

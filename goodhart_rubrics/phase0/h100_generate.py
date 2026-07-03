@@ -14,7 +14,7 @@ Reporta G2 en ambos modos; G3 en conditioned. Usa vLLM si está disponible
 (rápido), con fallback a transformers.
 
 Uso (en H100, conda activate RL) — CHG-023: partir SIEMPRE del base, no del SFT:
-    python -m grubrics_science.phase0.h100_generate \
+    python -m goodhart_rubrics.phase0.h100_generate \
         --checkpoint Qwen/Qwen3-8B \
         --rollout_sets data/cache/phase0_rollout_sets.jsonl \
         --split heldout --prompt_mode conditioned --k 1 \

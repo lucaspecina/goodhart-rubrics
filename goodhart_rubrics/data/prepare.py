@@ -4,17 +4,17 @@ Usage examples
 --------------
 Prepare from a preset (recommended)::
 
-    python -m grubrics_science.data.prepare preset --output_dir data/processed
-    python -m grubrics_science.data.prepare preset --name open_only --output_dir data/processed
-    python -m grubrics_science.data.prepare preset --list
+    python -m goodhart_rubrics.data.prepare preset --output_dir data/processed
+    python -m goodhart_rubrics.data.prepare preset --name open_only --output_dir data/processed
+    python -m goodhart_rubrics.data.prepare preset --list
 
 Prepare a single dataset::
 
-    python -m grubrics_science.data.prepare single --dataset healthbench --output_dir data/processed
+    python -m goodhart_rubrics.data.prepare single --dataset healthbench --output_dir data/processed
 
 Prepare curriculum mix (manual)::
 
-    python -m grubrics_science.data.prepare curriculum \\
+    python -m goodhart_rubrics.data.prepare curriculum \\
         --verif medqa:0.5 medmcqa:0.5 --open healthbench:1.0 \\
         --output_dir data/processed
 """

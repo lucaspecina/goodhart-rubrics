@@ -11,7 +11,7 @@ la Fase 1 completa solo se corre si el mini muestra señal.
 
 ## Etapa A — Judge binario (TODO-006 Fases 1-2) — local, $0, ~1 día
 
-- **A1.** `evaluate_answers_binary()` en `grubrics_science/judge/judge.py`:
+- **A1.** `evaluate_answers_binary()` en `goodhart_rubrics/judge/judge.py`:
   - 1 API call por criterion con `HEALTHBENCH_GRADER_TEMPLATE` (ya validado en
     `scripts/validate_judge.py`, CHG-021)
   - Input de rúbrica: lista de `{points, criterion}`
@@ -47,7 +47,7 @@ la Fase 1 completa solo se corre si el mini muestra señal.
 
 ## Etapa C — Experimento discriminante (TODO-012) — ~$30-50 + pocas horas H100
 
-- **C1.** Harness de evaluación (`grubrics_science/evaluation/` + script):
+- **C1.** Harness de evaluación (`goodhart_rubrics/evaluation/` + script):
   `generador → rúbrica (condicionada en question + K rollouts del train split) →
   judge binario la aplica a rollouts held-out → métricas`:
   - **Spearman** vs ranking del panel (señal funcional)
@@ -87,7 +87,7 @@ Lo ya corrido (local + API): build de rollout sets (90 q), sanity check B4.
 
 **Local (API, sin GPU)** — experimento G1:
 ```bash
-python -m grubrics_science.phase0.run_experiment --split heldout --only_g1 \
+python -m goodhart_rubrics.phase0.run_experiment --split heldout --only_g1 \
     --output data/results/phase0_experiment.json
 ```
 
@@ -98,17 +98,17 @@ python -m grubrics_science.phase0.run_experiment --split heldout --only_g1 \
 **H100** (~2-4h total, autorizado tope 4h; `conda activate RL`, `git pull`):
 ```bash
 # 1. G2: rúbricas del Qwen3-8B BASE en heldout (ambos modos, ~15 min)
-python -m grubrics_science.phase0.h100_generate \
+python -m goodhart_rubrics.phase0.h100_generate \
     --checkpoint Qwen/Qwen3-8B \
     --split heldout --prompt_mode conditioned --k 1 \
     --output data/results/phase0_g2_base.jsonl
-python -m grubrics_science.phase0.h100_generate \
+python -m goodhart_rubrics.phase0.h100_generate \
     --checkpoint Qwen/Qwen3-8B \
     --split heldout --prompt_mode blind --k 1 \
     --output data/results/phase0_g2_base_blind.jsonl
 
 # 2. Candidatas K=8 en train para DPO (~30-45 min)
-python -m grubrics_science.phase0.h100_generate \
+python -m goodhart_rubrics.phase0.h100_generate \
     --checkpoint Qwen/Qwen3-8B \
     --split train --prompt_mode conditioned --k 8 --temperature 0.9 \
     --output data/results/phase0_train_candidates.jsonl
@@ -116,7 +116,7 @@ python -m grubrics_science.phase0.h100_generate \
 
 **Local (API)** — pares DPO (el ítem grande de API: ~$25-50; limitar si hace falta):
 ```bash
-python -m grubrics_science.phase0.build_dpo_pairs \
+python -m goodhart_rubrics.phase0.build_dpo_pairs \
     --candidates data/results/phase0_train_candidates.jsonl \
     --output data/sft/phase0_dpo_pairs.jsonl --max_concurrent 6
 ```
@@ -124,7 +124,7 @@ python -m grubrics_science.phase0.build_dpo_pairs \
 **H100** — T1 mini-DPO + G3 (~1-2h):
 ```bash
 python run_dpo.py --config configs/dpo_phase0.yaml
-python -m grubrics_science.phase0.h100_generate \
+python -m goodhart_rubrics.phase0.h100_generate \
     --checkpoint checkpoints/grubrics-transfer/dpo-phase0/final \
     --split heldout --prompt_mode conditioned --k 1 \
     --output data/results/phase0_g3_minidpo.jsonl
@@ -132,7 +132,7 @@ python -m grubrics_science.phase0.h100_generate \
 
 **Local (API)** — tabla final + kill criterion:
 ```bash
-python -m grubrics_science.phase0.run_experiment --split heldout \
+python -m goodhart_rubrics.phase0.run_experiment --split heldout \
     --g2_rubrics data/results/phase0_g2_base.jsonl \
     --g3_rubrics data/results/phase0_g3_minidpo.jsonl
 ```

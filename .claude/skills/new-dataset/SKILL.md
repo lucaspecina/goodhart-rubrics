@@ -15,10 +15,10 @@ description: Guía para agregar un nuevo dataset al sistema. Usar cuando se quie
 
 ## Paso 1 — Crear el adapter
 
-Crear `grubrics_science/data/adapters/nombre_dataset.py`:
+Crear `goodhart_rubrics/data/adapters/nombre_dataset.py`:
 
 ```python
-from grubrics_science.data.base import DatasetAdapter
+from goodhart_rubrics.data.base import DatasetAdapter
 from datasets import load_dataset
 
 class NombreDatasetAdapter(DatasetAdapter):
@@ -62,7 +62,7 @@ Convenciones de nombres:
 
 ## Paso 2 — Registrar en el registry
 
-Editar `grubrics_science/data/adapters/__init__.py`:
+Editar `goodhart_rubrics/data/adapters/__init__.py`:
 
 ```python
 from .nombre_dataset import NombreDatasetAdapter
@@ -89,14 +89,14 @@ presets:
 
 ## Paso 4 — Implementar precompute
 
-**Para verifiable**: agregar el dataset a `grubrics_science/data/precompute_verifiable.py`:
+**Para verifiable**: agregar el dataset a `goodhart_rubrics/data/precompute_verifiable.py`:
 
 ```python
 # En el dict de loaders:
 "nombre_dataset": lambda: NombreDatasetAdapter().load()
 ```
 
-**Para open**: crear `grubrics_science/data/precompute_nombre.py` siguiendo el patrón de `precompute_healthbench.py`. Los pasos son:
+**Para open**: crear `goodhart_rubrics/data/precompute_nombre.py` siguiendo el patrón de `precompute_healthbench.py`. Los pasos son:
 1. Cargar el dataset
 2. Para cada pregunta: llamar al Judge con las respuestas pre-generadas + rúbrica golden
 3. Guardar en `data/cache/nombre_dataset_precompute.jsonl`
@@ -120,10 +120,10 @@ pytest tests/test_nombre_dataset.py -v
 python scripts/download_datasets.py --only nombre_dataset
 
 # Mini precompute
-python -m grubrics_science.data.precompute_nombre --limit 5
+python -m goodhart_rubrics.data.precompute_nombre --limit 5
 
 # Verificar que el parquet se genera
-python -m grubrics_science.data.prepare single \
+python -m goodhart_rubrics.data.prepare single \
     --dataset nombre_dataset --output_dir data/processed
 
 # Correr todos los tests

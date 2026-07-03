@@ -44,9 +44,9 @@ logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # HealthBench grader protocol — canonical implementation lives in the package
-# (grubrics_science/judge/binary.py); imported here to keep one source of truth.
+# (goodhart_rubrics/judge/binary.py); imported here to keep one source of truth.
 # ---------------------------------------------------------------------------
-from grubrics_science.judge.binary import (  # noqa: E402
+from goodhart_rubrics.judge.binary import (  # noqa: E402
     HEALTHBENCH_GRADER_TEMPLATE,
     HEALTHBENCH_SYSTEM_PROMPT,
     format_conversation as _format_conversation,
@@ -313,10 +313,10 @@ async def run_validation(
     semaphore = None
 
     if scoring == "continuous":
-        from grubrics_science.judge.judge import Judge
+        from goodhart_rubrics.judge.judge import Judge
         judge = Judge(model=judge_model, use_azure=use_azure, max_concurrent=max_concurrent, timeout=timeout)
     else:
-        from grubrics_science.llm.client import AzureOpenAIClient
+        from goodhart_rubrics.llm.client import AzureOpenAIClient
         client = AzureOpenAIClient(model=judge_model, use_azure=use_azure)
         semaphore = asyncio.Semaphore(max_concurrent)
 

@@ -665,13 +665,13 @@ def _run_precompute(dataset: str, cache_path: str, limit: int) -> None:
     """Run precompute as subprocess."""
     if dataset == "healthbench":
         cmd = [
-            sys.executable, "-m", "grubrics_science.data.precompute_healthbench",
+            sys.executable, "-m", "goodhart_rubrics.data.precompute_healthbench",
             "--output_cache", cache_path,
             "--num_evals", "1",
         ]
     else:
         cmd = [
-            sys.executable, "-m", "grubrics_science.data.precompute_verifiable",
+            sys.executable, "-m", "goodhart_rubrics.data.precompute_verifiable",
             "--dataset", dataset,
             "--output_cache", cache_path,
         ]

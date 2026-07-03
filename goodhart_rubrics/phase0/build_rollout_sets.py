@@ -23,8 +23,8 @@ Splits deterministas por hash del prompt_id (seed fija), disjuntos del holdout
 de 500 de evaluación principal.
 
 Uso:
-    python -m grubrics_science.phase0.build_rollout_sets --limit 10 --dry_run
-    python -m grubrics_science.phase0.build_rollout_sets --n_questions 90 \
+    python -m goodhart_rubrics.phase0.build_rollout_sets --limit 10 --dry_run
+    python -m goodhart_rubrics.phase0.build_rollout_sets --n_questions 90 \
         --panel_models gpt-4.1 gpt-5 --hack_model gpt-4.1
 """
 

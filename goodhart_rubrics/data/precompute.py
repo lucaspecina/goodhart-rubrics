@@ -10,11 +10,11 @@ and includes answers + gold_scores in the parquet's extra_info.
 
 Usage:
     # Validate with 2 questions first:
-    python -m grubrics_science.data.precompute \
+    python -m goodhart_rubrics.data.precompute \
         --model gpt-5-chat --max_tokens 4096 --limit 2
 
     # Full run (after validation):
-    python -m grubrics_science.data.precompute \
+    python -m goodhart_rubrics.data.precompute \
         --model gpt-5-chat --max_tokens 4096
 """
 

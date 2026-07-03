@@ -92,7 +92,7 @@ echo ""
 if [ "$PROFILE" = "workstation" ]; then
     echo "NEXT STEPS (workstation):"
     echo "  1. Generate parquet:"
-    echo "     python -m grubrics_science.data.prepare preset --output_dir ./data/processed/ --only-cached"
+    echo "     python -m goodhart_rubrics.data.prepare preset --output_dir ./data/processed/ --only-cached"
     echo ""
     echo "  2. Run veRL GRPO (short validation):"
     echo "     python run_grpo.py --config configs/verl_grpo.yaml trainer.total_training_steps=3"
@@ -104,7 +104,7 @@ if [ "$PROFILE" = "workstation" ]; then
 elif [ "$PROFILE" = "h100" ]; then
     echo "NEXT STEPS (H100 production):"
     echo "  1. Generate production parquet:"
-    echo "     python -m grubrics_science.data.prepare single --dataset gsm8k --output_dir ./data/processed/"
+    echo "     python -m goodhart_rubrics.data.prepare single --dataset gsm8k --output_dir ./data/processed/"
     echo ""
     echo "  2. Run veRL production training:"
     echo "     python -m verl.trainer.main_ppo --config configs/verl_grpo.yaml"

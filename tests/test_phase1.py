@@ -16,33 +16,33 @@ class TestInfoValue:
     """info_value: 4*p*(1-p), maximised at p=0.5."""
 
     def test_perfect_split(self):
-        from grubrics_science.rewards.alignment import compute_info_value
+        from goodhart_rubrics.rewards.alignment import compute_info_value
 
         # 3 above threshold, 3 below → p=0.5 → info=1.0
         scores = [0.1, 0.2, 0.3, 0.6, 0.7, 0.8]
         assert abs(compute_info_value(scores) - 1.0) < 0.01
 
     def test_all_pass(self):
-        from grubrics_science.rewards.alignment import compute_info_value
+        from goodhart_rubrics.rewards.alignment import compute_info_value
 
         # All above threshold → p=1.0 → info=0.0
         scores = [0.9, 0.8, 0.7, 0.6]
         assert compute_info_value(scores) == 0.0
 
     def test_all_fail(self):
-        from grubrics_science.rewards.alignment import compute_info_value
+        from goodhart_rubrics.rewards.alignment import compute_info_value
 
         # All below threshold → p=0.0 → info=0.0
         scores = [0.1, 0.2, 0.3, 0.4]
         assert compute_info_value(scores) == 0.0
 
     def test_single_element(self):
-        from grubrics_science.rewards.alignment import compute_info_value
+        from goodhart_rubrics.rewards.alignment import compute_info_value
 
         assert compute_info_value([0.5]) == 0.0
 
     def test_custom_threshold(self):
-        from grubrics_science.rewards.alignment import compute_info_value
+        from goodhart_rubrics.rewards.alignment import compute_info_value
 
         # With threshold=0.3, scores [0.1, 0.5] → p=0.5 → info=1.0
         assert abs(compute_info_value([0.1, 0.5], threshold=0.3) - 1.0) < 0.01
@@ -56,26 +56,26 @@ class TestDefensePenalty:
     """defense_penalty: detects degenerate rubrics (all same scores)."""
 
     def test_identical_scores_max_penalty(self):
-        from grubrics_science.rewards.alignment import compute_defense_penalty
+        from goodhart_rubrics.rewards.alignment import compute_defense_penalty
 
         pen = compute_defense_penalty([0.5, 0.5, 0.5, 0.5])
         assert pen == 1.0
 
     def test_high_variance_no_penalty(self):
-        from grubrics_science.rewards.alignment import compute_defense_penalty
+        from goodhart_rubrics.rewards.alignment import compute_defense_penalty
 
         pen = compute_defense_penalty([0.0, 0.5, 1.0])
         assert pen == 0.0
 
     def test_low_variance_partial_penalty(self):
-        from grubrics_science.rewards.alignment import compute_defense_penalty
+        from goodhart_rubrics.rewards.alignment import compute_defense_penalty
 
         # Small variance → some penalty
         pen = compute_defense_penalty([0.5, 0.52, 0.48, 0.51])
         assert pen > 0.5
 
     def test_single_element(self):
-        from grubrics_science.rewards.alignment import compute_defense_penalty
+        from goodhart_rubrics.rewards.alignment import compute_defense_penalty
 
         assert compute_defense_penalty([0.5]) == 1.0
 
@@ -85,13 +85,13 @@ class TestDefensePenalty:
 # =========================================================================
 
 class TestGrubricsRewardRouting:
-    """grubrics_reward.compute_score routes based on data_source."""
+    """functional_reward.compute_score routes based on data_source."""
 
     def test_verifiable_without_precompute_raises(self):
         """All verifiable sources must raise without precomputed data."""
         import asyncio
         import pytest
-        from grubrics_science.rewards.grubrics_reward import compute_score
+        from goodhart_rubrics.rewards.functional_reward import compute_score
 
         good_rubric = (
             "Points: 3.0, Item: The answer correctly computes the result\n"
@@ -112,7 +112,7 @@ class TestGrubricsRewardRouting:
         """Open domain without precomputed data must raise."""
         import asyncio
         import pytest
-        from grubrics_science.rewards.grubrics_reward import compute_score
+        from goodhart_rubrics.rewards.functional_reward import compute_score
 
         good_rubric = (
             "Points: 5.0, Item: The answer derives the equation correctly\n"
@@ -140,7 +140,7 @@ class TestComputeRewardExtended:
     """compute_reward with info_value and defense_penalty."""
 
     def test_info_value_bonus_increases_reward(self):
-        from grubrics_science.rewards.alignment import compute_reward
+        from goodhart_rubrics.rewards.alignment import compute_reward
 
         # Same alignment, but one has info_value bonus
         base = compute_reward(
@@ -173,7 +173,7 @@ class TestComputeRewardExtended:
         assert with_info2 > base2
 
     def test_defense_penalty_reduces_reward(self):
-        from grubrics_science.rewards.alignment import compute_reward
+        from goodhart_rubrics.rewards.alignment import compute_reward
 
         # Degenerate scores (all same) → high defense penalty
         base = compute_reward(
@@ -199,7 +199,7 @@ class TestJudgeParsing:
     """Test Judge._parse_response and extract_json_from_response."""
 
     def test_extract_json_from_code_block(self):
-        from grubrics_science.judge.judge import extract_json_from_response
+        from goodhart_rubrics.judge.judge import extract_json_from_response
 
         response = '```json\n{"rubric_evaluations": [{"rubric_id": "r1", "total_score": 0.8}]}\n```'
         result = extract_json_from_response(response)
@@ -207,7 +207,7 @@ class TestJudgeParsing:
         assert "rubric_evaluations" in result
 
     def test_extract_json_direct(self):
-        from grubrics_science.judge.judge import extract_json_from_response
+        from goodhart_rubrics.judge.judge import extract_json_from_response
 
         response = '{"rubric_evaluations": [{"rubric_id": "r1", "total_score": 0.7}]}'
         result = extract_json_from_response(response)
@@ -215,12 +215,12 @@ class TestJudgeParsing:
         assert result["rubric_evaluations"][0]["total_score"] == 0.7
 
     def test_extract_json_garbage_returns_none(self):
-        from grubrics_science.judge.judge import extract_json_from_response
+        from goodhart_rubrics.judge.judge import extract_json_from_response
 
         assert extract_json_from_response("this is not json at all") is None
 
     def test_cache_key_deterministic(self):
-        from grubrics_science.judge.judge import _cache_key
+        from goodhart_rubrics.judge.judge import _cache_key
 
         k1 = _cache_key("q1", "a1", ["r1"])
         k2 = _cache_key("q1", "a1", ["r1"])
@@ -230,7 +230,7 @@ class TestJudgeParsing:
         assert k1 != k3  # different rubric → different key
 
     def test_cache_key_order_matters(self):
-        from grubrics_science.judge.judge import _cache_key
+        from goodhart_rubrics.judge.judge import _cache_key
 
         k1 = _cache_key("q1", "a1", ["r1", "r2"])
         k2 = _cache_key("q1", "a1", ["r2", "r1"])
@@ -238,7 +238,7 @@ class TestJudgeParsing:
         assert k1 != k2  # rubric order matters
 
     def test_parse_batched_response(self):
-        from grubrics_science.judge.judge import Judge
+        from goodhart_rubrics.judge.judge import Judge
 
         judge = Judge.__new__(Judge)  # skip __init__ (no API client needed)
 
@@ -250,7 +250,7 @@ class TestJudgeParsing:
         assert scores[1] == 0.43
 
     def test_parse_batched_response_missing_answer(self):
-        from grubrics_science.judge.judge import Judge
+        from goodhart_rubrics.judge.judge import Judge
 
         judge = Judge.__new__(Judge)
 
@@ -263,7 +263,7 @@ class TestJudgeParsing:
         assert scores[2] == 0.0
 
     def test_parse_batched_response_garbage(self):
-        from grubrics_science.judge.judge import Judge
+        from goodhart_rubrics.judge.judge import Judge
 
         judge = Judge.__new__(Judge)
         # CHG-019: parse failure returns None so the caller can retry
@@ -278,7 +278,7 @@ class TestJudgeParsing:
 
 class TestAdapterCacheIntegration:
     """Verify FrontierScienceAdapter reads precompute cache and produces
-    extra_info that grubrics_reward can consume."""
+    extra_info that functional_reward can consume."""
 
     @pytest.fixture
     def cache_file(self, tmp_path):
@@ -313,7 +313,7 @@ class TestAdapterCacheIntegration:
 
     def test_adapter_loads_cache_into_extra_info(self, cache_file, dataset_file):
         """Adapter reads cache and populates answers + gold_scores in extra_info."""
-        from grubrics_science.data.adapters.frontierscience import FrontierScienceAdapter
+        from goodhart_rubrics.data.adapters.frontierscience import FrontierScienceAdapter
 
         adapter = FrontierScienceAdapter(cache_path=cache_file)
         items = adapter.load_raw(path=dataset_file)
@@ -330,7 +330,7 @@ class TestAdapterCacheIntegration:
 
     def test_adapter_without_cache_gives_empty_lists(self, dataset_file):
         """Without cache, adapter still works but answers/gold_scores are empty."""
-        from grubrics_science.data.adapters.frontierscience import FrontierScienceAdapter
+        from goodhart_rubrics.data.adapters.frontierscience import FrontierScienceAdapter
 
         adapter = FrontierScienceAdapter(cache_path=None)
         items = adapter.load_raw(path=dataset_file)
@@ -342,7 +342,7 @@ class TestAdapterCacheIntegration:
 
     def test_adapter_prompt_has_contrastive_excerpts_when_cached(self, cache_file, dataset_file):
         """When cache is available, prompt should include best/worst answer excerpts."""
-        from grubrics_science.data.adapters.frontierscience import FrontierScienceAdapter
+        from goodhart_rubrics.data.adapters.frontierscience import FrontierScienceAdapter
 
         adapter = FrontierScienceAdapter(cache_path=cache_file)
         items = adapter.load_raw(path=dataset_file)
@@ -354,8 +354,8 @@ class TestAdapterCacheIntegration:
         assert "Low-quality answer excerpt" in prompt_text
 
     def test_extra_info_compatible_with_reward_function(self, cache_file, dataset_file):
-        """extra_info from adapter has the keys grubrics_reward expects."""
-        from grubrics_science.data.adapters.frontierscience import FrontierScienceAdapter
+        """extra_info from adapter has the keys functional_reward expects."""
+        from goodhart_rubrics.data.adapters.frontierscience import FrontierScienceAdapter
 
         adapter = FrontierScienceAdapter(cache_path=cache_file)
         items = adapter.load_raw(path=dataset_file)
@@ -375,7 +375,7 @@ class TestAdapterCacheIntegration:
         """Verifiable reward must raise without precomputed data."""
         import asyncio
         import pytest
-        from grubrics_science.rewards.grubrics_reward import compute_score
+        from goodhart_rubrics.rewards.functional_reward import compute_score
 
         rubric = (
             "Points: 3.0, Item: Correctly identifies the operation\n"
@@ -394,7 +394,7 @@ class TestAdapterCacheIntegration:
         """Open domain without precomputed data must raise."""
         import asyncio
         import pytest
-        from grubrics_science.rewards.grubrics_reward import compute_score
+        from goodhart_rubrics.rewards.functional_reward import compute_score
 
         rubric = (
             "Points: 5.0, Item: Correct derivation of partition function\n"
@@ -415,7 +415,7 @@ class TestAdapterCacheIntegration:
     def test_parquet_roundtrip_preserves_cache_data(self, cache_file, dataset_file, tmp_path):
         """Parquet write/read preserves answers and gold_scores in extra_info."""
         import pandas as pd
-        from grubrics_science.data.adapters.frontierscience import FrontierScienceAdapter
+        from goodhart_rubrics.data.adapters.frontierscience import FrontierScienceAdapter
 
         adapter = FrontierScienceAdapter(cache_path=cache_file)
         pq_path = adapter.to_parquet(

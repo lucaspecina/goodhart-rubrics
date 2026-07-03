@@ -13,11 +13,11 @@ guarantees variance in gold_scores so Spearman is well-defined.
 
 Usage:
     # Validate with 5 questions first:
-    python -m grubrics_science.data.precompute_verifiable \
+    python -m goodhart_rubrics.data.precompute_verifiable \
         --dataset gsm8k --limit 5
 
     # Full run:
-    python -m grubrics_science.data.precompute_verifiable \
+    python -m goodhart_rubrics.data.precompute_verifiable \
         --dataset gsm8k --model gpt-5.2-chat
 """
 

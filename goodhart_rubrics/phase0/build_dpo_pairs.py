@@ -15,7 +15,7 @@ Corre en local o H100 (solo necesita API). Costo: n_train × K × n_answers ×
 n_criteria calls — controlar con --limit/--max_concurrent.
 
 Uso:
-    python -m grubrics_science.phase0.build_dpo_pairs \
+    python -m goodhart_rubrics.phase0.build_dpo_pairs \
         --candidates data/results/phase0_train_candidates.jsonl \
         --rollout_sets data/cache/phase0_rollout_sets.jsonl \
         --output data/sft/phase0_dpo_pairs.jsonl

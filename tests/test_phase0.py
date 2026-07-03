@@ -74,7 +74,7 @@ class TestAdapterSchema:
         assert len(row["extra_info"]["question"]) > 0
 
     def test_gsm8k_adapter(self):
-        from grubrics_science.data.adapters.gsm8k import GSM8KAdapter
+        from goodhart_rubrics.data.adapters.gsm8k import GSM8KAdapter
 
         adapter = GSM8KAdapter()
         row = adapter.to_verl_format({
@@ -87,7 +87,7 @@ class TestAdapterSchema:
         assert row["reward_model"]["ground_truth"] == "8"
 
     def test_math_hendrycks_adapter(self):
-        from grubrics_science.data.adapters.math_hendrycks import MATHAdapter
+        from goodhart_rubrics.data.adapters.math_hendrycks import MATHAdapter
 
         adapter = MATHAdapter()
         # load_raw outputs "question" (mapped from HF "problem" field)
@@ -103,7 +103,7 @@ class TestAdapterSchema:
         assert "ground_truth" in row["reward_model"]
 
     def test_frontierscience_adapter(self):
-        from grubrics_science.data.adapters.frontierscience import FrontierScienceAdapter
+        from goodhart_rubrics.data.adapters.frontierscience import FrontierScienceAdapter
 
         adapter = FrontierScienceAdapter()
         row = adapter.to_verl_format({
@@ -126,7 +126,7 @@ class TestParquetSerialization:
     """Base adapter serialization: prompt→JSON string, dicts stay dicts."""
 
     def test_prompt_becomes_json_string(self):
-        from grubrics_science.data.adapters.gsm8k import GSM8KAdapter
+        from goodhart_rubrics.data.adapters.gsm8k import GSM8KAdapter
 
         adapter = GSM8KAdapter()
         row = adapter.to_verl_format({
@@ -152,7 +152,7 @@ class TestParquetSerialization:
     def test_to_parquet_end_to_end(self):
         """to_parquet writes a valid parquet file with correct types."""
         import pandas as pd
-        from grubrics_science.data.adapters.gsm8k import GSM8KAdapter
+        from goodhart_rubrics.data.adapters.gsm8k import GSM8KAdapter
 
         adapter = GSM8KAdapter()
 
@@ -187,30 +187,30 @@ class TestFormatScore:
     """format_score: checks rubric format (Points/Item lines, sum to 10)."""
 
     def test_good_rubric_scores_high(self):
-        from grubrics_science.rewards.gsm8k_reward import format_score
+        from goodhart_rubrics.rewards.gsm8k_reward import format_score
 
         score = format_score(GOOD_RUBRIC)
         assert score >= 0.8, f"Good rubric should score >= 0.8, got {score}"
 
     def test_no_format_scores_zero(self):
-        from grubrics_science.rewards.gsm8k_reward import format_score
+        from goodhart_rubrics.rewards.gsm8k_reward import format_score
 
         score = format_score(BAD_RUBRIC_NO_FORMAT)
         assert score == 0.0, f"No format should score 0.0, got {score}"
 
     def test_wrong_total_gets_partial_credit(self):
-        from grubrics_science.rewards.gsm8k_reward import format_score
+        from goodhart_rubrics.rewards.gsm8k_reward import format_score
 
         score = format_score(BAD_RUBRIC_WRONG_TOTAL)
         assert 0.1 < score < 0.8, f"Wrong total should get partial credit, got {score}"
 
     def test_empty_string_scores_zero(self):
-        from grubrics_science.rewards.gsm8k_reward import format_score
+        from goodhart_rubrics.rewards.gsm8k_reward import format_score
 
         assert format_score("") == 0.0
 
     def test_close_to_ten_gets_partial(self):
-        from grubrics_science.rewards.gsm8k_reward import format_score
+        from goodhart_rubrics.rewards.gsm8k_reward import format_score
 
         # Sums to 9.5 — close but not exact
         rubric = (
@@ -226,19 +226,19 @@ class TestCoherenceScore:
     """coherence_score: checks item quality and uniqueness."""
 
     def test_substantive_items_score_high(self):
-        from grubrics_science.rewards.gsm8k_reward import coherence_score
+        from goodhart_rubrics.rewards.gsm8k_reward import coherence_score
 
         score = coherence_score(GOOD_RUBRIC, MATH_QUESTION)
         assert score >= 0.6, f"Substantive items should score >= 0.6, got {score}"
 
     def test_trivial_items_score_low(self):
-        from grubrics_science.rewards.gsm8k_reward import coherence_score
+        from goodhart_rubrics.rewards.gsm8k_reward import coherence_score
 
         score = coherence_score(BAD_RUBRIC_TRIVIAL_ITEMS, MATH_QUESTION)
         assert score < 0.5, f"Trivial items should score < 0.5, got {score}"
 
     def test_duplicate_items_penalized(self):
-        from grubrics_science.rewards.gsm8k_reward import coherence_score
+        from goodhart_rubrics.rewards.gsm8k_reward import coherence_score
 
         duplicated = (
             "Points: 5.0, Item: The answer correctly identifies the solution\n"
@@ -255,7 +255,7 @@ class TestCoherenceScore:
         )
 
     def test_no_format_scores_zero(self):
-        from grubrics_science.rewards.gsm8k_reward import coherence_score
+        from goodhart_rubrics.rewards.gsm8k_reward import coherence_score
 
         assert coherence_score(BAD_RUBRIC_NO_FORMAT, MATH_QUESTION) == 0.0
 
@@ -264,7 +264,7 @@ class TestComputeScore:
     """compute_score: the function veRL calls. Must discriminate."""
 
     def test_good_beats_bad(self):
-        from grubrics_science.rewards.gsm8k_reward import compute_score
+        from goodhart_rubrics.rewards.gsm8k_reward import compute_score
 
         good = compute_score(
             data_source="gsm8k",
@@ -282,7 +282,7 @@ class TestComputeScore:
         assert bad < 0.2
 
     def test_returns_float_in_range(self):
-        from grubrics_science.rewards.gsm8k_reward import compute_score
+        from goodhart_rubrics.rewards.gsm8k_reward import compute_score
 
         score = compute_score(
             data_source="gsm8k",
@@ -294,7 +294,7 @@ class TestComputeScore:
 
     def test_works_without_extra_info(self):
         """compute_score should not crash when extra_info is missing."""
-        from grubrics_science.rewards.gsm8k_reward import compute_score
+        from goodhart_rubrics.rewards.gsm8k_reward import compute_score
 
         score = compute_score(
             data_source="gsm8k",
@@ -309,32 +309,32 @@ class TestComputeScore:
 
 class TestSpearmanCorrelation:
     def test_perfect_positive(self):
-        from grubrics_science.rewards.alignment import spearman_correlation
+        from goodhart_rubrics.rewards.alignment import spearman_correlation
 
         corr = spearman_correlation([1, 2, 3, 4, 5], [10, 20, 30, 40, 50])
         assert abs(corr - 1.0) < 0.01
 
     def test_perfect_negative(self):
-        from grubrics_science.rewards.alignment import spearman_correlation
+        from goodhart_rubrics.rewards.alignment import spearman_correlation
 
         corr = spearman_correlation([5, 4, 3, 2, 1], [1, 2, 3, 4, 5])
         assert abs(corr - (-1.0)) < 0.01
 
     def test_weak_correlation(self):
-        from grubrics_science.rewards.alignment import spearman_correlation
+        from goodhart_rubrics.rewards.alignment import spearman_correlation
 
         # These rankings are weakly correlated at best
         corr = spearman_correlation([1, 2, 3, 4, 5], [2, 4, 1, 5, 3])
         assert abs(corr) < 0.8  # not strongly correlated
 
     def test_constant_scores_return_zero(self):
-        from grubrics_science.rewards.alignment import spearman_correlation
+        from goodhart_rubrics.rewards.alignment import spearman_correlation
 
         corr = spearman_correlation([1.0, 1.0, 1.0], [1.0, 2.0, 3.0])
         assert corr == 0.0
 
     def test_single_element(self):
-        from grubrics_science.rewards.alignment import spearman_correlation
+        from goodhart_rubrics.rewards.alignment import spearman_correlation
 
         corr = spearman_correlation([1.0], [5.0])
         assert corr == 1.0
@@ -342,26 +342,26 @@ class TestSpearmanCorrelation:
 
 class TestPairwiseAccuracy:
     def test_perfect_ordering(self):
-        from grubrics_science.rewards.alignment import pairwise_accuracy
+        from goodhart_rubrics.rewards.alignment import pairwise_accuracy
 
         acc = pairwise_accuracy([1, 2, 3], [10, 20, 30])
         assert abs(acc - 1.0) < 0.01
 
     def test_fully_inverted(self):
-        from grubrics_science.rewards.alignment import pairwise_accuracy
+        from goodhart_rubrics.rewards.alignment import pairwise_accuracy
 
         acc = pairwise_accuracy([3, 2, 1], [1, 2, 3])
         assert abs(acc) < 0.01
 
     def test_partial_ordering(self):
-        from grubrics_science.rewards.alignment import pairwise_accuracy
+        from goodhart_rubrics.rewards.alignment import pairwise_accuracy
 
         # 2 out of 3 pairs correct
         acc = pairwise_accuracy([1, 3, 2], [1, 2, 3])
         assert 0.3 < acc < 0.9
 
     def test_all_ties_in_gold(self):
-        from grubrics_science.rewards.alignment import pairwise_accuracy
+        from goodhart_rubrics.rewards.alignment import pairwise_accuracy
 
         acc = pairwise_accuracy([1, 2, 3], [5, 5, 5])
         assert acc == 1.0  # no non-tie pairs to get wrong
@@ -369,7 +369,7 @@ class TestPairwiseAccuracy:
 
 class TestComputeReward:
     def test_high_alignment_positive_reward(self):
-        from grubrics_science.rewards.alignment import compute_reward
+        from goodhart_rubrics.rewards.alignment import compute_reward
 
         reward = compute_reward(
             scores=[1, 2, 3],
@@ -381,7 +381,7 @@ class TestComputeReward:
         assert reward > 0.9
 
     def test_low_alignment_low_reward(self):
-        from grubrics_science.rewards.alignment import compute_reward
+        from goodhart_rubrics.rewards.alignment import compute_reward
 
         reward = compute_reward(
             scores=[3, 1, 2],
@@ -393,7 +393,7 @@ class TestComputeReward:
         assert reward < 0.5
 
     def test_length_penalty_reduces_reward(self):
-        from grubrics_science.rewards.alignment import compute_reward
+        from goodhart_rubrics.rewards.alignment import compute_reward
 
         short = compute_reward(
             scores=[1, 2, 3],

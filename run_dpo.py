@@ -141,7 +141,7 @@ def run_dpo(config_path: str, overrides: Optional[List[str]] = None):
     print("=" * 60)
     print(f"DPO done. Checkpoint: {final_dir}")
     print("Next: generate G3 rubrics for the experiment:")
-    print(f"  python -m grubrics_science.phase0.h100_generate \\")
+    print(f"  python -m goodhart_rubrics.phase0.h100_generate \\")
     print(f"      --checkpoint {final_dir} --split heldout --prompt_mode conditioned \\")
     print(f"      --k 1 --output data/results/phase0_g3_minidpo.jsonl")
     print("=" * 60)

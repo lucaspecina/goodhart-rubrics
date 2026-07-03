@@ -16,27 +16,27 @@ class TestAlignmentScore:
     """Test alignment_score (Spearman)."""
 
     def test_perfect_correlation(self):
-        from grubrics_science.evaluation.metrics import alignment_score
+        from goodhart_rubrics.evaluation.metrics import alignment_score
         assert alignment_score([0.1, 0.5, 0.9], [0.2, 0.6, 1.0]) == pytest.approx(1.0)
 
     def test_inverse_correlation(self):
-        from grubrics_science.evaluation.metrics import alignment_score
+        from goodhart_rubrics.evaluation.metrics import alignment_score
         score = alignment_score([0.9, 0.5, 0.1], [0.1, 0.5, 0.9])
         assert score == pytest.approx(-1.0)
 
     def test_no_correlation(self):
-        from grubrics_science.evaluation.metrics import alignment_score
+        from goodhart_rubrics.evaluation.metrics import alignment_score
         # With only 2 values, correlation is either +1 or -1
         # Use 4+ values for a more meaningful test
         score = alignment_score([0.1, 0.9, 0.1, 0.9], [0.5, 0.5, 0.5, 0.5])
         assert score == pytest.approx(0.0)
 
     def test_too_few_values(self):
-        from grubrics_science.evaluation.metrics import alignment_score
+        from goodhart_rubrics.evaluation.metrics import alignment_score
         assert alignment_score([0.5], [0.5]) == 0.0
 
     def test_mismatched_lengths(self):
-        from grubrics_science.evaluation.metrics import alignment_score
+        from goodhart_rubrics.evaluation.metrics import alignment_score
         assert alignment_score([0.1, 0.2], [0.1]) == 0.0
 
 
@@ -44,16 +44,16 @@ class TestDiscriminationScore:
     """Test discrimination_score (std)."""
 
     def test_degenerate(self):
-        from grubrics_science.evaluation.metrics import discrimination_score
+        from goodhart_rubrics.evaluation.metrics import discrimination_score
         assert discrimination_score([0.5, 0.5, 0.5]) == pytest.approx(0.0)
 
     def test_high_variance(self):
-        from grubrics_science.evaluation.metrics import discrimination_score
+        from goodhart_rubrics.evaluation.metrics import discrimination_score
         score = discrimination_score([0.0, 1.0])
         assert score > 0.4
 
     def test_single_value(self):
-        from grubrics_science.evaluation.metrics import discrimination_score
+        from goodhart_rubrics.evaluation.metrics import discrimination_score
         assert discrimination_score([0.5]) == 0.0
 
 
@@ -61,7 +61,7 @@ class TestFormatValidity:
     """Test format_validity (rubric line matching)."""
 
     def test_all_valid(self):
-        from grubrics_science.evaluation.metrics import format_validity
+        from goodhart_rubrics.evaluation.metrics import format_validity
         rubric = (
             "Points: 3.0, Item: Correct derivation\n"
             "Points: 2.0, Item: Clear explanation\n"
@@ -70,12 +70,12 @@ class TestFormatValidity:
         assert format_validity(rubric) == pytest.approx(1.0)
 
     def test_none_valid(self):
-        from grubrics_science.evaluation.metrics import format_validity
+        from goodhart_rubrics.evaluation.metrics import format_validity
         rubric = "This is just random text\nAnother line"
         assert format_validity(rubric) == pytest.approx(0.0)
 
     def test_partial_valid(self):
-        from grubrics_science.evaluation.metrics import format_validity
+        from goodhart_rubrics.evaluation.metrics import format_validity
         rubric = (
             "Points: 5.0, Item: Good item\n"
             "This line is invalid\n"
@@ -84,7 +84,7 @@ class TestFormatValidity:
         assert format_validity(rubric) == pytest.approx(2 / 3, abs=0.01)
 
     def test_empty_rubric(self):
-        from grubrics_science.evaluation.metrics import format_validity
+        from goodhart_rubrics.evaluation.metrics import format_validity
         assert format_validity("") == 0.0
 
 
@@ -92,7 +92,7 @@ class TestPointsSum:
     """Test points_sum."""
 
     def test_sums_to_ten(self):
-        from grubrics_science.evaluation.metrics import points_sum
+        from goodhart_rubrics.evaluation.metrics import points_sum
         rubric = (
             "Points: 3.0, Item: A\n"
             "Points: 3.0, Item: B\n"
@@ -101,7 +101,7 @@ class TestPointsSum:
         assert points_sum(rubric) == pytest.approx(10.0)
 
     def test_non_standard_sum(self):
-        from grubrics_science.evaluation.metrics import points_sum
+        from goodhart_rubrics.evaluation.metrics import points_sum
         rubric = "Points: 2.5, Item: A\nPoints: 1.5, Item: B"
         assert points_sum(rubric) == pytest.approx(4.0)
 
@@ -110,12 +110,12 @@ class TestInfoValue:
     """Test info_value (discriminativeness)."""
 
     def test_max_at_half_split(self):
-        from grubrics_science.evaluation.metrics import info_value
+        from goodhart_rubrics.evaluation.metrics import info_value
         # 3 above, 3 below threshold = p=0.5 → 4*0.5*0.5 = 1.0
         assert info_value([0.3, 0.4, 0.45, 0.55, 0.6, 0.7]) == pytest.approx(1.0)
 
     def test_all_above(self):
-        from grubrics_science.evaluation.metrics import info_value
+        from goodhart_rubrics.evaluation.metrics import info_value
         # All above threshold = p=1.0 → 0.0
         assert info_value([0.6, 0.7, 0.8, 0.9]) == pytest.approx(0.0)
 
@@ -124,7 +124,7 @@ class TestComputeAllMetrics:
     """Test compute_all_metrics aggregation."""
 
     def test_returns_all_keys(self):
-        from grubrics_science.evaluation.metrics import compute_all_metrics
+        from goodhart_rubrics.evaluation.metrics import compute_all_metrics
         rubric = "Points: 5.0, Item: A\nPoints: 5.0, Item: B"
         scores = [0.3, 0.7, 0.5]
         gold = [0.2, 0.8, 0.4]
@@ -142,12 +142,12 @@ class TestGoldenRubricBaseline:
     """Test B0: golden rubric baseline."""
 
     def test_returns_golden(self):
-        from grubrics_science.evaluation.baselines import golden_rubric
+        from goodhart_rubrics.evaluation.baselines import golden_rubric
         entry = {"golden_rubric": "Points: 10.0, Item: Test"}
         assert golden_rubric(entry) == "Points: 10.0, Item: Test"
 
     def test_missing_golden(self):
-        from grubrics_science.evaluation.baselines import golden_rubric
+        from goodhart_rubrics.evaluation.baselines import golden_rubric
         assert golden_rubric({}) == ""
 
 
@@ -155,7 +155,7 @@ class TestRandomRubricBaseline:
     """Test B3: random rubric baseline."""
 
     def test_format(self):
-        from grubrics_science.evaluation.baselines import random_rubric
+        from goodhart_rubrics.evaluation.baselines import random_rubric
         rubric = random_rubric({"question": "test"}, seed=42)
         lines = rubric.strip().split("\n")
         assert len(lines) >= 5
@@ -165,19 +165,19 @@ class TestRandomRubricBaseline:
             assert "Item:" in line
 
     def test_points_sum_to_ten(self):
-        from grubrics_science.evaluation.baselines import random_rubric
-        from grubrics_science.evaluation.metrics import points_sum
+        from goodhart_rubrics.evaluation.baselines import random_rubric
+        from goodhart_rubrics.evaluation.metrics import points_sum
         rubric = random_rubric({"question": "test"}, seed=42)
         assert points_sum(rubric) == pytest.approx(10.0, abs=0.2)
 
     def test_deterministic(self):
-        from grubrics_science.evaluation.baselines import random_rubric
+        from goodhart_rubrics.evaluation.baselines import random_rubric
         r1 = random_rubric({"question": "test"}, seed=42)
         r2 = random_rubric({"question": "test"}, seed=42)
         assert r1 == r2
 
     def test_seeded_baseline_varies(self):
-        from grubrics_science.evaluation.baselines import SeededRandomBaseline
+        from goodhart_rubrics.evaluation.baselines import SeededRandomBaseline
         baseline = SeededRandomBaseline(base_seed=42)
         r1 = baseline({"question_id": "0"})
         r2 = baseline({"question_id": "1"})
@@ -219,7 +219,7 @@ class TestHoldout:
         return str(ds_path), str(cache_path)
 
     def test_load_with_cache(self, mock_dataset):
-        from grubrics_science.evaluation.holdout import load_frontierscience_with_cache
+        from goodhart_rubrics.evaluation.holdout import load_frontierscience_with_cache
         ds_path, cache_path = mock_dataset
         data = load_frontierscience_with_cache(ds_path, cache_path)
         assert len(data) == 10
@@ -228,7 +228,7 @@ class TestHoldout:
         assert "golden_rubric" in data[0]
 
     def test_split_holdout(self, mock_dataset):
-        from grubrics_science.evaluation.holdout import (
+        from goodhart_rubrics.evaluation.holdout import (
             load_frontierscience_with_cache,
             split_holdout,
         )
@@ -239,7 +239,7 @@ class TestHoldout:
         assert len(holdout) == 3
 
     def test_split_deterministic(self, mock_dataset):
-        from grubrics_science.evaluation.holdout import (
+        from goodhart_rubrics.evaluation.holdout import (
             load_frontierscience_with_cache,
             split_holdout,
         )
@@ -252,7 +252,7 @@ class TestHoldout:
         assert ids1 == ids2
 
     def test_no_overlap(self, mock_dataset):
-        from grubrics_science.evaluation.holdout import (
+        from goodhart_rubrics.evaluation.holdout import (
             load_frontierscience_with_cache,
             split_holdout,
         )
@@ -273,7 +273,7 @@ class TestEvalPipeline:
 
     def test_evaluate_rubric_on_question(self):
         """Test evaluation with a mock judge."""
-        from grubrics_science.evaluation.eval_rubrics import evaluate_rubric_on_question
+        from goodhart_rubrics.evaluation.eval_rubrics import evaluate_rubric_on_question
         from unittest.mock import AsyncMock
 
         # Mock judge that returns fixed scores
@@ -297,7 +297,7 @@ class TestEvalPipeline:
 
     def test_evaluate_on_holdout_with_mock(self):
         """Test full holdout evaluation with mock judge."""
-        from grubrics_science.evaluation.eval_rubrics import evaluate_on_holdout
+        from goodhart_rubrics.evaluation.eval_rubrics import evaluate_on_holdout
         from unittest.mock import AsyncMock
 
         mock_judge = AsyncMock()

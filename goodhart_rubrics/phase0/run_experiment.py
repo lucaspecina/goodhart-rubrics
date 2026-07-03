@@ -10,10 +10,10 @@ Flujo:
     5. Imprime la tabla comparativa y evalúa el kill criterion.
 
 Para correr solo G1 (mientras G2/G3 se generan en la H100):
-    python -m grubrics_science.phase0.run_experiment --split heldout --only_g1
+    python -m goodhart_rubrics.phase0.run_experiment --split heldout --only_g1
 
 Con G2/G3:
-    python -m grubrics_science.phase0.run_experiment --split heldout \
+    python -m goodhart_rubrics.phase0.run_experiment --split heldout \
         --g2_rubrics data/results/phase0_g2_sft.jsonl \
         --g3_rubrics data/results/phase0_g3_minidpo.jsonl
 """

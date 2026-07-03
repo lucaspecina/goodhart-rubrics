@@ -16,7 +16,7 @@ class TestRewardConfig:
     """Test RewardConfig dataclass and env loading."""
 
     def test_defaults(self):
-        from grubrics_science.rewards.grubrics_reward import RewardConfig
+        from goodhart_rubrics.rewards.functional_reward import RewardConfig
 
         config = RewardConfig()
         assert config.lambda_len == 0.1
@@ -26,7 +26,7 @@ class TestRewardConfig:
         assert config.use_functional_alignment is True
 
     def test_from_env(self, monkeypatch):
-        from grubrics_science.rewards.grubrics_reward import RewardConfig
+        from goodhart_rubrics.rewards.functional_reward import RewardConfig
 
         monkeypatch.setenv("REWARD_LAMBDA_LEN", "0.05")
         monkeypatch.setenv("REWARD_LAMBDA_INFO", "0.0")
@@ -41,7 +41,7 @@ class TestRewardConfig:
 
     def test_from_env_defaults(self, monkeypatch):
         """If env vars not set, use defaults."""
-        from grubrics_science.rewards.grubrics_reward import RewardConfig
+        from goodhart_rubrics.rewards.functional_reward import RewardConfig
 
         # Clear any existing env vars
         for key in ["REWARD_LAMBDA_LEN", "REWARD_LAMBDA_INFO",
@@ -60,12 +60,12 @@ class TestConfigureReward:
     """Test configure_reward() programmatic override."""
 
     def test_configure_changes_global(self):
-        from grubrics_science.rewards.grubrics_reward import (
+        from goodhart_rubrics.rewards.functional_reward import (
             RewardConfig,
             configure_reward,
             get_reward_config,
         )
-        import grubrics_science.rewards.grubrics_reward as mod
+        import goodhart_rubrics.rewards.functional_reward as mod
 
         # Reset the global
         mod._reward_config = None
@@ -97,12 +97,12 @@ class TestRewardWeightsIntegration:
 
     def test_zero_info_disables_info_bonus(self):
         """With lambda_info=0, info_value shouldn't affect reward."""
-        from grubrics_science.rewards.grubrics_reward import (
+        from goodhart_rubrics.rewards.functional_reward import (
             RewardConfig,
             configure_reward,
             _reward_functional_alignment,
         )
-        import grubrics_science.rewards.grubrics_reward as mod
+        import goodhart_rubrics.rewards.functional_reward as mod
 
         # We can't easily call _reward_functional_alignment without a Judge,
         # but we can verify the config is read correctly.
@@ -115,8 +115,8 @@ class TestRewardWeightsIntegration:
     def test_missing_precompute_raises_verifiable(self):
         """Without precomputed data, verifiable reward must raise."""
         import asyncio
-        from grubrics_science.rewards.grubrics_reward import _reward_verifiable
-        import grubrics_science.rewards.grubrics_reward as mod
+        from goodhart_rubrics.rewards.functional_reward import _reward_verifiable
+        import goodhart_rubrics.rewards.functional_reward as mod
 
         mod._reward_config = None
 
@@ -136,8 +136,8 @@ class TestRewardWeightsIntegration:
     def test_missing_precompute_raises_open(self):
         """Without precomputed data, open-domain reward must raise."""
         import asyncio
-        from grubrics_science.rewards.grubrics_reward import _reward_open
-        import grubrics_science.rewards.grubrics_reward as mod
+        from goodhart_rubrics.rewards.functional_reward import _reward_open
+        import goodhart_rubrics.rewards.functional_reward as mod
 
         mod._reward_config = None
 
@@ -162,17 +162,17 @@ class TestContrastiveFlag:
 
     def test_use_contrastive_default_true(self, monkeypatch):
         monkeypatch.delenv("USE_CONTRASTIVE", raising=False)
-        from grubrics_science.data.adapters import use_contrastive
+        from goodhart_rubrics.data.adapters import use_contrastive
         assert use_contrastive() is True
 
     def test_use_contrastive_disabled(self, monkeypatch):
         monkeypatch.setenv("USE_CONTRASTIVE", "0")
-        from grubrics_science.data.adapters import use_contrastive
+        from goodhart_rubrics.data.adapters import use_contrastive
         assert use_contrastive() is False
 
     def test_use_contrastive_enabled(self, monkeypatch):
         monkeypatch.setenv("USE_CONTRASTIVE", "1")
-        from grubrics_science.data.adapters import use_contrastive
+        from goodhart_rubrics.data.adapters import use_contrastive
         assert use_contrastive() is True
 
     def test_gsm8k_adapter_no_contrastive(self, monkeypatch, tmp_path):
@@ -191,7 +191,7 @@ class TestContrastiveFlag:
         }
         cache_path.write_text(json.dumps(cache_entry) + "\n")
 
-        from grubrics_science.data.adapters.gsm8k import GSM8KAdapter
+        from goodhart_rubrics.data.adapters.gsm8k import GSM8KAdapter
 
         adapter = GSM8KAdapter(cache_path=str(cache_path))
         item = {
@@ -221,7 +221,7 @@ class TestContrastiveFlag:
         }
         cache_path.write_text(json.dumps(cache_entry) + "\n")
 
-        from grubrics_science.data.adapters.gsm8k import GSM8KAdapter
+        from goodhart_rubrics.data.adapters.gsm8k import GSM8KAdapter
 
         adapter = GSM8KAdapter(cache_path=str(cache_path))
         item = {
@@ -251,7 +251,7 @@ class TestContrastiveFlag:
         }
         cache_path.write_text(json.dumps(cache_entry) + "\n")
 
-        from grubrics_science.data.adapters.frontierscience import FrontierScienceAdapter
+        from goodhart_rubrics.data.adapters.frontierscience import FrontierScienceAdapter
 
         adapter = FrontierScienceAdapter(cache_path=str(cache_path))
         item = {
@@ -275,7 +275,7 @@ class TestApplyRewardConfigEnv:
     """Test _apply_reward_config_env from run_grpo."""
 
     def test_sets_env_vars(self, monkeypatch):
-        from grubrics_science.training.run_grpo import _apply_reward_config_env
+        from goodhart_rubrics.training.run_grpo import _apply_reward_config_env
 
         # Clear existing vars
         for var in ["REWARD_LAMBDA_LEN", "REWARD_LAMBDA_INFO",
@@ -299,7 +299,7 @@ class TestApplyRewardConfigEnv:
         assert os.environ["USE_CONTRASTIVE"] == "1"
 
     def test_empty_config_no_change(self, monkeypatch):
-        from grubrics_science.training.run_grpo import _apply_reward_config_env
+        from goodhart_rubrics.training.run_grpo import _apply_reward_config_env
 
         monkeypatch.delenv("REWARD_LAMBDA_LEN", raising=False)
         _apply_reward_config_env({})

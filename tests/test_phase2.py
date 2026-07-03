@@ -16,7 +16,7 @@ class TestPerturbations:
     """Test the perturbation strategies for verifiable answers."""
 
     def test_perturb_final_number_gsm8k(self):
-        from grubrics_science.data.precompute_verifiable import perturb_final_number
+        from goodhart_rubrics.data.precompute_verifiable import perturb_final_number
 
         response = "Step 1: 2+2=4\nStep 2: 4*3=12\n\n#### 12"
         perturbed = perturb_final_number(response, "12", "gsm8k")
@@ -26,7 +26,7 @@ class TestPerturbations:
         assert "#### 12" not in perturbed
 
     def test_perturb_final_number_math_boxed(self):
-        from grubrics_science.data.precompute_verifiable import perturb_final_number
+        from goodhart_rubrics.data.precompute_verifiable import perturb_final_number
 
         response = "The answer is \\boxed{42}."
         perturbed = perturb_final_number(response, "42", "math")
@@ -35,7 +35,7 @@ class TestPerturbations:
         assert "\\boxed{42}" not in perturbed
 
     def test_truncate_solution_removes_answer(self):
-        from grubrics_science.data.precompute_verifiable import truncate_solution
+        from goodhart_rubrics.data.precompute_verifiable import truncate_solution
 
         response = "Line 1\nLine 2\nLine 3\nLine 4\nLine 5\n#### 42"
         truncated = truncate_solution(response)
@@ -46,7 +46,7 @@ class TestPerturbations:
         assert "Line 1" in truncated
 
     def test_truncate_solution_removes_boxed(self):
-        from grubrics_science.data.precompute_verifiable import truncate_solution
+        from goodhart_rubrics.data.precompute_verifiable import truncate_solution
 
         response = "Step 1\nStep 2\nStep 3\nStep 4\nStep 5\nSo \\boxed{7}."
         truncated = truncate_solution(response)
@@ -54,7 +54,7 @@ class TestPerturbations:
         assert "\\boxed{" not in truncated
 
     def test_create_perturbations_correct_answer(self):
-        from grubrics_science.data.precompute_verifiable import create_perturbations
+        from goodhart_rubrics.data.precompute_verifiable import create_perturbations
 
         response = "2+2=4\n\n#### 4"
         perturbations = create_perturbations(response, "4", True, "gsm8k", num_perturbations=3)
@@ -65,7 +65,7 @@ class TestPerturbations:
             assert score == 0.0
 
     def test_create_perturbations_incorrect_answer(self):
-        from grubrics_science.data.precompute_verifiable import create_perturbations
+        from goodhart_rubrics.data.precompute_verifiable import create_perturbations
 
         response = "2+2=5\n\n#### 5"
         perturbations = create_perturbations(response, "4", False, "gsm8k", num_perturbations=3)
@@ -79,7 +79,7 @@ class TestPerturbations:
 
     def test_perturbations_guarantee_variance(self):
         """The whole point: perturbations guarantee both correct and incorrect answers."""
-        from grubrics_science.data.precompute_verifiable import create_perturbations
+        from goodhart_rubrics.data.precompute_verifiable import create_perturbations
 
         # Case 1: original is correct
         perturbs_correct = create_perturbations("#### 4", "4", True, "gsm8k", 3)
@@ -102,21 +102,21 @@ class TestAnswerChecking:
     """Test extract/normalize/check functions."""
 
     def test_extract_hash_answer(self):
-        from grubrics_science.data.precompute_verifiable import extract_hash_answer
+        from goodhart_rubrics.data.precompute_verifiable import extract_hash_answer
 
         assert extract_hash_answer("blah blah\n#### 42") == "42"
         assert extract_hash_answer("#### 3.14") == "3.14"
         assert extract_hash_answer("no answer here") == ""
 
     def test_extract_boxed(self):
-        from grubrics_science.data.precompute_verifiable import extract_boxed
+        from goodhart_rubrics.data.precompute_verifiable import extract_boxed
 
         assert extract_boxed("The answer is \\boxed{42}.") == "42"
         assert extract_boxed("\\boxed{\\frac{1}{2}}") == "\\frac{1}{2}"
         assert extract_boxed("no boxed here") == ""
 
     def test_normalize_answer(self):
-        from grubrics_science.data.precompute_verifiable import normalize_answer
+        from goodhart_rubrics.data.precompute_verifiable import normalize_answer
 
         assert normalize_answer("42") == "42"
         assert normalize_answer("42.0") == "42"
@@ -125,7 +125,7 @@ class TestAnswerChecking:
         assert normalize_answer("3.14") == "3.14"
 
     def test_check_correct_gsm8k(self):
-        from grubrics_science.data.precompute_verifiable import check_correct
+        from goodhart_rubrics.data.precompute_verifiable import check_correct
 
         is_correct, extracted = check_correct("blah\n#### 42", "42", "gsm8k")
         assert is_correct is True
@@ -135,7 +135,7 @@ class TestAnswerChecking:
         assert is_correct is False
 
     def test_check_correct_math(self):
-        from grubrics_science.data.precompute_verifiable import check_correct
+        from goodhart_rubrics.data.precompute_verifiable import check_correct
 
         is_correct, extracted = check_correct("So \\boxed{7}.", "7", "math")
         assert is_correct is True
@@ -173,7 +173,7 @@ class TestVerifiableAdapterCache:
         return str(cache)
 
     def test_gsm8k_adapter_loads_cache(self, gsm8k_cache_file):
-        from grubrics_science.data.adapters.gsm8k import GSM8KAdapter
+        from goodhart_rubrics.data.adapters.gsm8k import GSM8KAdapter
 
         adapter = GSM8KAdapter(cache_path=gsm8k_cache_file)
         # Simulate a raw item matching the cached question
@@ -190,7 +190,7 @@ class TestVerifiableAdapterCache:
         assert extra["gold_scores"] == [1.0, 0.0, 0.0, 0.0]
 
     def test_gsm8k_adapter_no_cache(self):
-        from grubrics_science.data.adapters.gsm8k import GSM8KAdapter
+        from goodhart_rubrics.data.adapters.gsm8k import GSM8KAdapter
 
         adapter = GSM8KAdapter(cache_path=None)
         item = {
@@ -205,7 +205,7 @@ class TestVerifiableAdapterCache:
         assert extra["gold_scores"] == []
 
     def test_gsm8k_adapter_contrastive_excerpts(self, gsm8k_cache_file):
-        from grubrics_science.data.adapters.gsm8k import GSM8KAdapter
+        from goodhart_rubrics.data.adapters.gsm8k import GSM8KAdapter
 
         adapter = GSM8KAdapter(cache_path=gsm8k_cache_file)
         item = {
@@ -231,7 +231,7 @@ class TestUnifiedRewardRouting:
         """Without precomputed data, verifiable reward must raise."""
         import asyncio
         import pytest
-        from grubrics_science.rewards.grubrics_reward import _reward_verifiable
+        from goodhart_rubrics.rewards.functional_reward import _reward_verifiable
 
         rubric = (
             "Points: 5.0, Item: Correctly computes 2+2\n"
@@ -249,7 +249,7 @@ class TestUnifiedRewardRouting:
         """compute_score must raise for verifiable without precompute."""
         import asyncio
         import pytest
-        from grubrics_science.rewards.grubrics_reward import compute_score
+        from goodhart_rubrics.rewards.functional_reward import compute_score
 
         rubric = (
             "Points: 3.0, Item: Correct answer\n"
@@ -297,7 +297,7 @@ class TestCacheFormatCompatibility:
 
     def test_gold_scores_have_variance(self):
         """Cache entries should have variance in gold_scores for Spearman."""
-        from grubrics_science.data.precompute_verifiable import create_perturbations
+        from goodhart_rubrics.data.precompute_verifiable import create_perturbations
 
         # Correct original
         perturbs = create_perturbations("#### 4", "4", True, "gsm8k", 3)

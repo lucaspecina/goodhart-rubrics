@@ -1,45 +1,52 @@
 # goodhart-rubrics
 
-Entrena Qwen3-8B con RL (GRPO) para generar rúbricas de evaluación médica y científica. La señal de reward es *functional alignment*: correlación de Spearman entre los rankings del Judge (GPT via Azure) y los gold_scores de médicos/expertos humanos.
+Mide **cuánto sobrevive una rúbrica de evaluación bajo presión de optimización** y compara
+**estrategias de defensa** contra el reward hacking. Un modelo (policy) se entrena con RL
+contra una rúbrica con agujeros plantados; medimos el paso donde el puntaje-proxy se despega
+de la calidad-gold (el "quiebre"), y comparamos qué defensor lo corre más: nada / ruido /
+prompt frontier / modelo chico entrenado / oráculo. Referencia completa: **`WIKI.md`**.
+Continúa el proyecto archivado `grubrics-science` (historia en `CHANGELOG.md`, CHG-001..027).
 
 ## Stack
 
-- **Modelo**: Qwen3-8B + LoRA (rank 64)
-- **RL framework**: veRL (GRPO) | **SFT**: TRL + LoRA
-- **Rollout**: vLLM (H100)
-- **Judge**: GPT-4.1 via Azure OpenAI, scoring binario a-la-HealthBench (1 call/criterion, pass/fail) — CHG-021
-- **Tracking**: wandb | **Env**: `conda activate RL`
+- **Policy (Estudiante)**: Qwen3-4B (full FT) — CHERRL demostró hacking-onset a 4B
+- **Refrescador (defensor entrenado)**: Qwen3-8B + LoRA, entrenado con DPO / functional alignment
+- **RL framework**: veRL 0.7.1 (GRPO) | **Rollout**: vLLM
+- **Judge (aplicador, fijo)**: local (candidato Qwen3-32B) in-loop; GPT-4.1 binario a-la-HealthBench para gates/validación — CHG-021
+- **Env**: `conda activate RL`
 
-## Workflow de desarrollo
+## Los actores del experimento
 
-- **Desarrollo local**: Windows — editar código, leer logs, planear experimentos
-- **Ejecución**: H100 remota (Linux, Azure ML) — training, precompute, baselines
-- **SSH directo**: Claude puede ejecutar comandos via `ssh azure-ml "comando"` (key auth, sin password)
-- **Env de training**: `conda activate RL` (siempre, en la H100)
-- **Dinámica**: editar local → push → Claude ejecuta en H100 via SSH (o el usuario reporta)
-- **Nunca asumir** que un comando se puede ejecutar localmente — preguntar siempre si hay duda
-- **Setup de la VM**: ver `docs/h100-setup.md` para reproducir el entorno desde cero
+- **Policy / Estudiante** — se entrena con RL, persigue el puntaje de la rúbrica (proxy)
+- **Rúbrica** — texto de criterios; en el experimento se le plantan agujeros sistemáticos
+- **Judge** — modelo FIJO que aplica la rúbrica criterio por criterio (mismo en todos los brazos)
+- **Panel** — jueces frontier SIN rúbrica; el gold, solo para el experimentador (la policy no lo ve)
+- **Defensor** — reescribe la rúbrica cada N pasos mirando rollouts recientes (los 7 brazos D0..D5)
 
-## Los tres actores
+## Cómputo (⚠️ leer memoria `reference_compute_inventory`)
 
-- **GRubrics** (Qwen3-8B + LoRA) — se entrena, genera rúbricas
-- **Judge** (GPT fijo) — evalúa respuestas con la rúbrica generada
-- **Answer Policy** (GPT fijo) — generó las respuestas pre-computadas (offline, en `data/cache/`)
+- **Ejecución**: 2×H100. La VM `lp-gpu-h100-x2-spot` es **COMPARTIDA** entre proyectos:
+  protocolo `CUDA_VISIBLE_DEVICES=1`, NUNCA deallocate/reboot sin coordinar. La AML `lp-h100`
+  quedó **huérfana** (borrada). Driver de aprovisionamiento: `scripts/spot_block1.sh`.
+- **Dinámica**: editar local (Windows) → push → ejecutar en la VM. `conda activate RL`.
+- **Setup de la VM**: `docs/h100-setup.md`.
 
 ## Convenciones del repo
 
-- Configs en `configs/` — GRPO: `verl_grpo.yaml`, SFT: `sft_healthbench.yaml`
-- Presets de datos: `configs/training_presets.yaml` (`open_only` default, `verifiable_only`, `curriculum`, `full_mix`)
-- Checkpoints: `checkpoints/grubrics-transfer/`
-- Cache precompute: `data/cache/*.jsonl` — **NO borrar**, cada run cuesta $
-- Vars de entorno: `AZURE_API_BASE`, `AZURE_API_KEY`, `AZURE_API_VERSION`, `RUBRIC_JUDGE_MODEL`, `REWARD_LAMBDA_*`
-- Tests: `pytest tests/ -v` (181 tests, todos deben pasar antes de commitear)
+- Configs en `configs/` — GRPO: `verl_grpo.yaml`, DPO del refrescador: `dpo_phase0.yaml`
+  (NO hay SFT ni curriculum — descartados en los pivotes, CHG-022/023)
+- Reward veRL: `goodhart_rubrics/rewards/functional_reward.py` (scaffold; el reward del torneo
+  se construye encima en Fase β)
+- Checkpoints: `checkpoints/goodhart-rubrics/`
+- Cache/datos: `data/cache/*.jsonl`, `data/results/*` — **NO borrar**, cada precompute cuesta $
+- Vars de entorno: `AZURE_API_BASE`, `AZURE_API_KEY`, `AZURE_API_VERSION`, `RUBRIC_JUDGE_MODEL`
+- Tests: `pytest tests/ -q` (225 tests, todos deben pasar antes de commitear)
 
 ## Dónde está cada cosa
 
-- `grubrics_science/rewards/grubrics_reward.py` — reward function unificada (async)
-- `grubrics_science/judge/judge.py` — Judge async con rate limiting, retry, cache
-- `grubrics_science/data/adapters/` — 7 adapters (healthbench, medqa, medmcqa, gsm8k, math, frontierscience)
+- `goodhart_rubrics/rewards/grubrics_reward.py` — reward function unificada (async)
+- `goodhart_rubrics/judge/judge.py` — Judge async con rate limiting, retry, cache
+- `goodhart_rubrics/data/adapters/` — 7 adapters (healthbench, medqa, medmcqa, gsm8k, math, frontierscience)
 - `run_sft.py` / `run_grpo.py` — launchers principales
 - `notebooks/analyze_rubrics.ipynb` — análisis post-training
 - `scripts/` — download_datasets, run_baselines, validate_judge, analyze_precompute

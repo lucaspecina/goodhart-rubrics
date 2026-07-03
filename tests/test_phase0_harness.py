@@ -2,7 +2,7 @@
 
 import pytest
 
-from grubrics_science.phase0.harness import (
+from goodhart_rubrics.phase0.harness import (
     aggregate_generator,
     compute_metrics,
 )

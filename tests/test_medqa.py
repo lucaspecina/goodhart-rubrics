@@ -16,14 +16,14 @@ class TestMedQAAdapter:
     """MedQAAdapter: parsing, cache, veRL format."""
 
     def test_data_source(self):
-        from grubrics_science.data.adapters.medqa import MedQAAdapter
+        from goodhart_rubrics.data.adapters.medqa import MedQAAdapter
 
         adapter = MedQAAdapter()
         assert adapter.data_source == "medqa"
         assert adapter.domain_type == "verifiable"
 
     def test_to_verl_format_structure(self):
-        from grubrics_science.data.adapters.medqa import MedQAAdapter
+        from goodhart_rubrics.data.adapters.medqa import MedQAAdapter
 
         adapter = MedQAAdapter()
         item = {
@@ -45,7 +45,7 @@ class TestMedQAAdapter:
         assert "prompt" in verl_row
 
     def test_cache_integration(self, tmp_path):
-        from grubrics_science.data.adapters.medqa import MedQAAdapter
+        from goodhart_rubrics.data.adapters.medqa import MedQAAdapter
 
         cache_data = {
             "question_id": "medqa_0",
@@ -71,7 +71,7 @@ class TestMedQAAdapter:
         assert len(verl_row["extra_info"]["answers"]) == 4
 
     def test_registry(self):
-        from grubrics_science.data.adapters import ADAPTERS, get_adapter
+        from goodhart_rubrics.data.adapters import ADAPTERS, get_adapter
 
         assert "medqa" in ADAPTERS
         adapter = get_adapter("medqa")
@@ -86,14 +86,14 @@ class TestMedMCQAAdapter:
     """MedMCQAAdapter: parsing, subject context, veRL format."""
 
     def test_data_source(self):
-        from grubrics_science.data.adapters.medmcqa import MedMCQAAdapter
+        from goodhart_rubrics.data.adapters.medmcqa import MedMCQAAdapter
 
         adapter = MedMCQAAdapter()
         assert adapter.data_source == "medmcqa"
         assert adapter.domain_type == "verifiable"
 
     def test_cop_mapping(self):
-        from grubrics_science.data.adapters.medmcqa import _COP_TO_LETTER, _COP_TO_KEY
+        from goodhart_rubrics.data.adapters.medmcqa import _COP_TO_LETTER, _COP_TO_KEY
 
         assert _COP_TO_LETTER[1] == "A"
         assert _COP_TO_LETTER[4] == "D"
@@ -101,7 +101,7 @@ class TestMedMCQAAdapter:
         assert _COP_TO_KEY[4] == "opd"
 
     def test_to_verl_format_structure(self):
-        from grubrics_science.data.adapters.medmcqa import MedMCQAAdapter
+        from goodhart_rubrics.data.adapters.medmcqa import MedMCQAAdapter
 
         adapter = MedMCQAAdapter()
         item = {
@@ -124,7 +124,7 @@ class TestMedMCQAAdapter:
         assert verl_row["extra_info"]["topic"] == "Vitamins"
 
     def test_subject_in_context(self):
-        from grubrics_science.data.adapters.medmcqa import MedMCQAAdapter
+        from goodhart_rubrics.data.adapters.medmcqa import MedMCQAAdapter
 
         adapter = MedMCQAAdapter()
         item = {
@@ -143,7 +143,7 @@ class TestMedMCQAAdapter:
         assert "Pharmacology" in prompt_text or "medical" in prompt_text.lower()
 
     def test_cache_integration(self, tmp_path):
-        from grubrics_science.data.adapters.medmcqa import MedMCQAAdapter
+        from goodhart_rubrics.data.adapters.medmcqa import MedMCQAAdapter
 
         cache_data = {
             "question_id": "medmcqa_0",
@@ -170,7 +170,7 @@ class TestMedMCQAAdapter:
         assert verl_row["extra_info"]["gold_scores"] == [0.0, 0.0, 1.0, 0.0]
 
     def test_registry(self):
-        from grubrics_science.data.adapters import ADAPTERS, get_adapter
+        from goodhart_rubrics.data.adapters import ADAPTERS, get_adapter
 
         assert "medmcqa" in ADAPTERS
         adapter = get_adapter("medmcqa")
@@ -186,7 +186,7 @@ class TestPrecomputeVerifiableMCQ:
 
     def test_mcq_choices_in_argparse(self):
         """The CLI parser should accept medqa and medmcqa."""
-        from grubrics_science.data.precompute_verifiable import main
+        from goodhart_rubrics.data.precompute_verifiable import main
         import argparse
 
         # We can't run main() but we can verify the dataset choices
@@ -199,7 +199,7 @@ class TestPrecomputeVerifiableMCQ:
     def test_mcq_adapter_dispatch(self):
         """precompute_verifiable should import MedQA/MedMCQA adapters."""
         import inspect
-        from grubrics_science.data import precompute_verifiable as pv
+        from goodhart_rubrics.data import precompute_verifiable as pv
 
         source = inspect.getsource(pv.precompute_verifiable)
         assert "MedQAAdapter" in source
@@ -208,7 +208,7 @@ class TestPrecomputeVerifiableMCQ:
     def test_mcq_branch_exists(self):
         """The MCQ branch should use options as answers (no perturbations)."""
         import inspect
-        from grubrics_science.data import precompute_verifiable as pv
+        from goodhart_rubrics.data import precompute_verifiable as pv
 
         source = inspect.getsource(pv.precompute_verifiable)
         assert "is_mcq" in source
@@ -253,25 +253,25 @@ class TestVeRLFormat:
         return adapter.to_verl_format(item)
 
     def test_healthbench_verl_keys(self):
-        from grubrics_science.data.adapters.healthbench import HealthBenchAdapter
+        from goodhart_rubrics.data.adapters.healthbench import HealthBenchAdapter
         row = self._make_item(HealthBenchAdapter)
         assert self.REQUIRED_KEYS.issubset(row.keys())
         assert self.REQUIRED_REWARD_KEYS.issubset(row["reward_model"].keys())
 
     def test_medqa_verl_keys(self):
-        from grubrics_science.data.adapters.medqa import MedQAAdapter
+        from goodhart_rubrics.data.adapters.medqa import MedQAAdapter
         row = self._make_item(MedQAAdapter)
         assert self.REQUIRED_KEYS.issubset(row.keys())
         assert self.REQUIRED_REWARD_KEYS.issubset(row["reward_model"].keys())
 
     def test_medmcqa_verl_keys(self):
-        from grubrics_science.data.adapters.medmcqa import MedMCQAAdapter
+        from goodhart_rubrics.data.adapters.medmcqa import MedMCQAAdapter
         row = self._make_item(MedMCQAAdapter)
         assert self.REQUIRED_KEYS.issubset(row.keys())
         assert self.REQUIRED_REWARD_KEYS.issubset(row["reward_model"].keys())
 
     def test_prompt_is_list_of_messages(self):
-        from grubrics_science.data.adapters.healthbench import HealthBenchAdapter
+        from goodhart_rubrics.data.adapters.healthbench import HealthBenchAdapter
         row = self._make_item(HealthBenchAdapter)
         prompt = row["prompt"]
         assert isinstance(prompt, list)

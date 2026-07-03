@@ -38,7 +38,7 @@ conda activate RL
 ls data/processed/mixed_train.parquet
 
 # 2. Si no existe, generarlo
-python -m grubrics_science.data.prepare preset --output_dir data/processed
+python -m goodhart_rubrics.data.prepare preset --output_dir data/processed
 
 # 3. Verificar credenciales del Judge
 echo $AZURE_OPENAI_ENDPOINT
@@ -132,7 +132,7 @@ python run_grpo.py --config configs/verl_grpo.yaml \
 # Test manual del Judge
 python -c "
 import asyncio
-from grubrics_science.judge.judge import Judge
+from goodhart_rubrics.judge.judge import Judge
 j = Judge()
 result = asyncio.run(j.evaluate_answers_batched('¿Qué es diabetes?', ['Respuesta de prueba'], 'Points: 2, Item: Menciona glucosa'))
 print(result)

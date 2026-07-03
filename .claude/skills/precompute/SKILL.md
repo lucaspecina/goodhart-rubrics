@@ -25,15 +25,15 @@ print(f'Total: {len(entries)} | Good: {len(good)} | Bad: {len(entries)-len(good)
 
 ```bash
 # Validación rápida (3 entries, ~$0.10, ~2 min)
-python -m grubrics_science.data.precompute_healthbench \
+python -m goodhart_rubrics.data.precompute_healthbench \
     --model gpt-5-mini --num_evals 3 --max_concurrent 5 --limit 10
 
 # Precompute incremental (salta entries ya cacheadas)
-python -m grubrics_science.data.precompute_healthbench \
+python -m goodhart_rubrics.data.precompute_healthbench \
     --model gpt-5-mini --num_evals 3 --max_concurrent 5
 
 # Con filtro de prompt_ids específicos (más eficiente)
-python -m grubrics_science.data.precompute_healthbench \
+python -m goodhart_rubrics.data.precompute_healthbench \
     --oss_eval_path data/cache/target_oss_eval.jsonl \
     --model gpt-5-mini --num_evals 3 --max_concurrent 5
 ```
@@ -43,8 +43,8 @@ Cache: `data/cache/healthbench_precompute.jsonl`
 ## MedQA / MedMCQA (gratis, programático)
 
 ```bash
-python -m grubrics_science.data.precompute_verifiable --dataset medqa
-python -m grubrics_science.data.precompute_verifiable --dataset medmcqa
+python -m goodhart_rubrics.data.precompute_verifiable --dataset medqa
+python -m goodhart_rubrics.data.precompute_verifiable --dataset medmcqa
 ```
 
 gold_scores son [1.0, 0.0, 0.0, 0.0] para la opción correcta. No requiere API.
@@ -52,7 +52,7 @@ gold_scores son [1.0, 0.0, 0.0, 0.0] para la opción correcta. No requiere API.
 ## FrontierScience (requiere API, ~$5 para 60 preguntas)
 
 ```bash
-python -m grubrics_science.data.precompute \
+python -m goodhart_rubrics.data.precompute \
     --limit 60 --num_evals 3
 ```
 
@@ -76,7 +76,7 @@ Métricas clave:
 ## Convertir caché a parquet para training
 
 ```bash
-python -m grubrics_science.data.prepare preset \
+python -m goodhart_rubrics.data.prepare preset \
     --output_dir data/processed --only-cached
 ```
 

@@ -3,9 +3,9 @@
 # =============================================================================
 #
 # Usage:
-#   python -m grubrics_science.data.prepare preset --output_dir data/processed
-#   python -m grubrics_science.data.prepare preset --name open_only --output_dir data/processed
-#   python -m grubrics_science.data.prepare preset --list
+#   python -m goodhart_rubrics.data.prepare preset --output_dir data/processed
+#   python -m goodhart_rubrics.data.prepare preset --name open_only --output_dir data/processed
+#   python -m goodhart_rubrics.data.prepare preset --list
 #
 # Each preset defines which datasets to include and how to mix them.
 # The "active_preset" field selects the default when --name is not given.

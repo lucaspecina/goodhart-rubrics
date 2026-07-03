@@ -19,7 +19,7 @@ command: |
   bash setup_env.sh
 
   echo "=== [2/4] Generate HealthBench parquet ==="
-  python -m grubrics_science.data.prepare preset \
+  python -m goodhart_rubrics.data.prepare preset \
       --output_dir ./data/processed/ --only-cached
 
   echo "=== [3/4] Run veRL GRPO production ==="

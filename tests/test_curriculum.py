@@ -16,7 +16,7 @@ class TestCurriculumScheduler:
     """Test CurriculumScheduler phase tracking and step boundaries."""
 
     def test_default_phases(self):
-        from grubrics_science.training.curriculum import CurriculumScheduler
+        from goodhart_rubrics.training.curriculum import CurriculumScheduler
 
         scheduler = CurriculumScheduler(total_steps=2000)
 
@@ -30,7 +30,7 @@ class TestCurriculumScheduler:
         assert scheduler.phases[2].verif_ratio == 0.2
 
     def test_step_boundaries(self):
-        from grubrics_science.training.curriculum import CurriculumScheduler
+        from goodhart_rubrics.training.curriculum import CurriculumScheduler
 
         scheduler = CurriculumScheduler(total_steps=1000)
         boundaries = scheduler.get_phase_boundaries()
@@ -39,7 +39,7 @@ class TestCurriculumScheduler:
         assert boundaries == [400, 700, 1000]
 
     def test_get_phase_index(self):
-        from grubrics_science.training.curriculum import CurriculumScheduler
+        from goodhart_rubrics.training.curriculum import CurriculumScheduler
 
         scheduler = CurriculumScheduler(total_steps=1000)
 
@@ -51,7 +51,7 @@ class TestCurriculumScheduler:
         assert scheduler.get_phase_index(999) == 2
 
     def test_get_data_file(self):
-        from grubrics_science.training.curriculum import CurriculumScheduler
+        from goodhart_rubrics.training.curriculum import CurriculumScheduler
 
         scheduler = CurriculumScheduler(total_steps=1000, data_dir="/tmp/data")
 
@@ -60,7 +60,7 @@ class TestCurriculumScheduler:
         assert "phase3" in scheduler.get_data_file(800)
 
     def test_needs_data_switch(self):
-        from grubrics_science.training.curriculum import CurriculumScheduler
+        from goodhart_rubrics.training.curriculum import CurriculumScheduler
 
         scheduler = CurriculumScheduler(total_steps=1000)
 
@@ -70,7 +70,7 @@ class TestCurriculumScheduler:
         assert scheduler.needs_data_switch(699, 700)
 
     def test_custom_phases(self):
-        from grubrics_science.training.curriculum import (
+        from goodhart_rubrics.training.curriculum import (
             CurriculumPhase,
             CurriculumScheduler,
         )
@@ -87,7 +87,7 @@ class TestCurriculumScheduler:
         assert scheduler.get_phase_index(99) == 1
 
     def test_lr_scale(self):
-        from grubrics_science.training.curriculum import (
+        from goodhart_rubrics.training.curriculum import (
             CurriculumPhase,
             CurriculumScheduler,
         )
@@ -102,7 +102,7 @@ class TestCurriculumScheduler:
         assert scheduler.get_lr_scale(60) == 0.5
 
     def test_summary(self):
-        from grubrics_science.training.curriculum import CurriculumScheduler
+        from goodhart_rubrics.training.curriculum import CurriculumScheduler
 
         scheduler = CurriculumScheduler(total_steps=1000)
         summary = scheduler.summary()
@@ -113,7 +113,7 @@ class TestCurriculumScheduler:
         assert "1000 total steps" in summary
 
     def test_fraction_normalization(self):
-        from grubrics_science.training.curriculum import (
+        from goodhart_rubrics.training.curriculum import (
             CurriculumPhase,
             CurriculumScheduler,
         )
@@ -129,7 +129,7 @@ class TestCurriculumScheduler:
         assert boundaries == [40, 100]
 
     def test_get_ratios(self):
-        from grubrics_science.training.curriculum import CurriculumScheduler
+        from goodhart_rubrics.training.curriculum import CurriculumScheduler
 
         scheduler = CurriculumScheduler(total_steps=100)
         ratios = scheduler.get_ratios()
@@ -187,7 +187,7 @@ class TestParsePhases:
     """Test phase string parsing."""
 
     def test_parse_three_values(self):
-        from grubrics_science.training.curriculum import parse_phases
+        from goodhart_rubrics.training.curriculum import parse_phases
 
         phases = parse_phases(["0.8:0.2:0.4", "0.5:0.5:0.3", "0.2:0.8:0.3"])
 
@@ -198,14 +198,14 @@ class TestParsePhases:
         assert phases[0].lr_scale == 1.0  # default
 
     def test_parse_four_values_with_lr(self):
-        from grubrics_science.training.curriculum import parse_phases
+        from goodhart_rubrics.training.curriculum import parse_phases
 
         phases = parse_phases(["1.0:0.0:0.5:1.0", "0.0:1.0:0.5:0.3"])
 
         assert phases[1].lr_scale == 0.3
 
     def test_parse_invalid_format(self):
-        from grubrics_science.training.curriculum import parse_phases
+        from goodhart_rubrics.training.curriculum import parse_phases
 
         with pytest.raises(ValueError):
             parse_phases(["0.8:0.2"])  # only 2 values

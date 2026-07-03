@@ -190,12 +190,12 @@ Paso 1 — Precompute (local, sin GPU, ~$15)
   Output: data/cache/healthbench_precompute.jsonl
 
 Paso 2 — Preparar datos SFT
-  python -m grubrics_science.data.prepare_sft --subset no_answers
+  python -m goodhart_rubrics.data.prepare_sft --subset no_answers
   Output: data/sft/train.jsonl (1,329 examples)
   (el modelo aprende formato de rúbrica sin contaminar GRPO)
 
 Paso 3 — Preparar datos GRPO
-  python -m grubrics_science.data.prepare preset --only-cached
+  python -m goodhart_rubrics.data.prepare preset --only-cached
   (filtrar holdout_ids del parquet)
   Output: data/processed/mixed_train.parquet (~500 rows)
 

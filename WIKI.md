@@ -212,6 +212,34 @@ entrenamiento/verdad?", (3) la confiabilidad de paneles-LLM bajo presión. Venta
 adicional: construimos sobre el testbed público de Tsinghua (mismo framework que el
 nuestro) y ya tenemos hechos los insumos de Fase 0.
 
+### 9b. Survey de defensas (jul 2026) — cómo acotó el claim y qué baselines agregó
+
+Un tercer barrido de literatura (104 agentes, dedicado a *comparaciones de defensas*)
+encontró que **comparar estrategias de defensa anti-hacking YA se hizo en reward-model land**:
+≥6 papers (PAR, Coste, InfoRM, WARM, gradient-regularization, ARA) corren bake-offs de 3-9
+defensas con curvas. → "primera comparación de defensas" a secas está **muerto**. Pero
+**ninguno toca evaluadores basados en rúbricas**, y el survey de reward-hacking (2604.13602,
+§6.1) nombra las defensas del lado-rúbrica como categoría **sin una sola instancia
+benchmarkeada**. Ese es el gap real. **El claim quedó acotado a**: *"primera comparación
+controlada de estrategias de REFRESH DE RÚBRICAS para evaluadores basados en rúbricas."*
+
+Cambios concretos al diseño del torneo:
+- **D-stop** (frenar en el quiebre detectado) entra como **baseline obligatorio** — es lo que
+  la industria hace de verdad — pero NO como contribución: ya lo tienen InfoRM (CSI/MOP) y
+  EvalStop; se cita, no se reclama. La vara de utilidad se afila: una defensa vale lo que
+  compra *por encima de haber parado a tiempo*.
+- **KL penalty**: el baseline universal, obligatorio.
+- **Ensemble de rúbricas** (comité / rotación como blanco móvil): candidato a brazo, con la
+  advertencia de Eisenstein pre-registrada (los ensembles *mitigan pero no eliminan* porque
+  comparten puntos ciegos — vale también para nuestro panel).
+- **Gradient-regularization**: defensa policy-side, ortogonal y combinable, probada contra
+  judge-hacking real — como ablation declarada.
+- El related-work se organiza con los **3 pilares del survey** (reducir compresión del
+  objetivo / controlar amplificación de la optimización / co-evolución evaluador-policy);
+  nuestro torneo puebla los casilleros rúbrica-side, que están vacíos.
+
+Detalle y citas: CHG-026 y `docs/adversarial-evaluation-design.md` §10.
+
 ## 10. Resultados ya en mano (julio 2026)
 
 - **La motivación, medida en datos propios**: la rúbrica de los médicos es permeable —
